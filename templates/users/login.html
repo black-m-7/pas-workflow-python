@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - PAS Workflow System{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-sidebar">
+        <div class="card" style="max-width: 400px; width: 100%;">
+            <div class="card-header text-center">
+                <img class="logo" src="{% static 'images/pas_logo.png' %}" style="width: 8rem; margin: 0 auto 1rem;" onerror="this.style.display='none'"/>
+                <h1 class="card-title">Philippine Agricultural Scientists</h1>
+                <p class="card-subtitle">Publication Workflow System</p>
+            </div>
+            
+            <div class="card-body">
+                <form id="login-form" 
+                      method="post" 
+                      hx-post="{% url 'users:login' %}"
+                      hx-target="#login-form"
+                      hx-swap="outerHTML">
+                    
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="form-error">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="form-error">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="remember" name="remember_me">
+                            <label for="remember" class="form-label" style="margin-bottom: 0;">Remember me</label>
+                        </div>
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                        <div class="rounded-md bg-red-50 p-4 mb-4">
+                            <div class="text-sm text-red-800">
+                                {{ form.non_field_errors.0 }}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <svg class="htmx-indicator animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Sign In
+                    </button>
+                </form>
+            </div>
+            
+            <div class="card-footer text-center">
+                <p class="text-sm text-muted mb-2">Don't have an account?</p>
+                <button class="btn btn-outline btn-full" onclick="window.location.href='{% url 'users:register' %}'">
+                    Create Account
+                </button>
+                <div class="flex items-center justify-between mt-4 text-xs">
+                    <a href="{% url 'users:password_reset' %}" class="text-muted hover:text-gray-900">Forgot Password?</a>
+                    <a href="#" class="text-muted hover:text-gray-900">Setup MFA</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Handle HTMX responses
+document.body.addEventListener('htmx:responseError', function(evt) {
+    console.error('Login error:', evt.detail.xhr.responseText);
+});
+
+document.body.addEventListener('htmx:afterRequest', function(evt) {
+    if (evt.detail.successful) {
+        // Check for successful login redirect
+        const response = evt.detail.xhr.responseText;
+        if (response.includes('dashboard') || evt.detail.xhr.responseURL.includes('dashboard')) {
+            window.location.href = evt.detail.xhr.responseURL || '/dashboard/';
+        }
+    }
+});
+</script>
+{% endblock %}

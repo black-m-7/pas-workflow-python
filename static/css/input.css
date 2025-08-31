@@ -211,6 +211,174 @@
   .pas-nav-icon {
     @apply w-5 h-5 mr-3 flex-shrink-0;
   }
+
+  /* Auth Layout Components */
+  .auth-layout {
+    @apply min-h-screen flex;
+  }
+  
+  .auth-sidebar {
+    @apply hidden lg:flex lg:flex-shrink-0 lg:w-1/2 xl:w-2/5 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 relative overflow-hidden;
+  }
+  
+  .auth-sidebar::before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent;
+  }
+  
+  .auth-sidebar-content {
+    @apply relative z-10 flex flex-col justify-center px-8 py-12 text-white;
+  }
+  
+  .auth-main {
+    @apply flex-1 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-20 xl:px-24 bg-white;
+  }
+  
+  .auth-logo {
+    @apply h-12 w-auto mb-8;
+  }
+  
+  .auth-brand-text {
+    @apply text-3xl font-bold text-white mb-4;
+  }
+  
+  .auth-brand-subtitle {
+    @apply text-lg text-blue-100 mb-8;
+  }
+  
+  .auth-feature-list {
+    @apply space-y-4;
+  }
+  
+  .auth-feature-item {
+    @apply flex items-center text-blue-100;
+  }
+  
+  .auth-feature-icon {
+    @apply w-5 h-5 mr-3 text-blue-300;
+  }
+
+  /* Step Indicator Components */
+  .step-indicator {
+    @apply flex justify-center mb-8;
+  }
+  
+  .step-indicator-container {
+    @apply flex items-center space-x-4;
+  }
+  
+  .step {
+    @apply flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 bg-white text-sm font-medium text-gray-500 transition-all duration-200;
+  }
+  
+  .step.active {
+    @apply border-blue-600 bg-blue-600 text-white;
+  }
+  
+  .step.completed {
+    @apply border-emerald-500 bg-emerald-500 text-white;
+  }
+  
+  .step-connector {
+    @apply w-8 h-0.5 bg-gray-300;
+  }
+  
+  .step-connector.active {
+    @apply bg-blue-600;
+  }
+  
+  .step-connector.completed {
+    @apply bg-emerald-500;
+  }
+  
+  .step-labels {
+    @apply flex justify-between mt-2 text-xs text-gray-500;
+  }
+  
+  .step-label {
+    @apply flex-1 text-center;
+  }
+  
+  .step-label.active {
+    @apply text-blue-600 font-medium;
+  }
+  
+  .step-label.completed {
+    @apply text-emerald-600 font-medium;
+  }
+
+  /* Role Selection Components */
+  .role-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4 mt-4;
+  }
+  
+  .role-card {
+    @apply relative rounded-lg border-2 border-gray-200 bg-white p-4 cursor-pointer transition-all duration-200 hover:border-blue-300 hover:shadow-md;
+  }
+  
+  .role-card.selected {
+    @apply border-blue-600 bg-blue-50 ring-2 ring-blue-600;
+  }
+  
+  .role-card-icon {
+    @apply w-8 h-8 text-blue-600 mb-3;
+  }
+  
+  .role-card-title {
+    @apply text-sm font-semibold text-gray-900 mb-1;
+  }
+  
+  .role-card-description {
+    @apply text-xs text-gray-600 leading-relaxed;
+  }
+  
+  .role-card-input {
+    @apply absolute top-4 right-4 w-4 h-4;
+  }
+
+  /* Auth Form Enhancements */
+  .auth-form-container {
+    @apply mx-auto w-full max-w-sm;
+  }
+  
+  .auth-form-title {
+    @apply text-2xl font-bold text-gray-900 mb-2;
+  }
+  
+  .auth-form-subtitle {
+    @apply text-sm text-gray-600 mb-8;
+  }
+  
+  .auth-divider {
+    @apply relative my-6;
+  }
+  
+  .auth-divider::before {
+    content: '';
+    @apply absolute inset-0 flex items-center;
+  }
+  
+  .auth-divider::after {
+    content: '';
+    @apply w-full border-t border-gray-300;
+  }
+  
+  .auth-divider-text {
+    @apply relative flex justify-center text-sm text-gray-500 bg-white px-2;
+  }
+
+  /* Loading and Transition States */
+  .loading-overlay {
+    @apply absolute inset-0 bg-white/75 flex items-center justify-center;
+  }
+  
+  .progress-bar {
+    @apply w-full bg-gray-200 rounded-full h-1 overflow-hidden;
+  }
+  
+  .progress-fill {
+    @apply h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300 ease-out;
+  }
 }
 
 /* Utility Classes for Animations */

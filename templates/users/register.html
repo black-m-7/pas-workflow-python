@@ -1,0 +1,349 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - PAS Workflow System{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-sidebar">
+        <div class="card" style="max-width: 500px; width: 100%;">
+            <div class="card-header text-center">
+                <img class="logo" src="{% static 'images/pas_logo.png' %}" style="width: 8rem; margin: 0 auto 1rem;" onerror="this.style.display='none'"/>
+                <h1 class="card-title">Create Account</h1>
+                <p class="card-subtitle">Join the Philippine Agricultural Scientists Publication Network</p>
+                
+                <!-- Step Indicator -->
+                <div class="step-indicator" x-data="{ currentStep: 1 }">
+                    <div class="step active" x-bind:class="{ 'active': currentStep === 1, 'completed': currentStep > 1 }">
+                        1. Basic Info
+                    </div>
+                    <div class="step" x-bind:class="{ 'active': currentStep === 2, 'completed': currentStep > 2 }">
+                        2. Role Selection
+                    </div>
+                    <div class="step" x-bind:class="{ 'active': currentStep === 3, 'completed': currentStep > 3 }">
+                        3. Verification
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <form id="registration-form" 
+                      method="post" 
+                      hx-post="{% url 'users:register' %}"
+                      hx-target="#registration-form"
+                      hx-swap="outerHTML"
+                      x-data="registrationForm()"
+                      class="space-y-6">
+                    
+                    {% csrf_token %}
+                    
+                    <!-- Step 1: Basic Information -->
+                    <div x-show="step === 1" x-transition class="form-step">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">First Name *</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="form-error">{{ form.first_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name *</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="form-error">{{ form.last_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="form-error">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Username *</label>
+                            {{ form.username }}
+                            {% if form.username.help_text %}
+                                <div class="text-xs text-muted mt-1">{{ form.username.help_text }}</div>
+                            {% endif %}
+                            {% if form.username.errors %}
+                                <div class="form-error">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Institution/Organization *</label>
+                            {{ form.institution }}
+                            {% if form.institution.errors %}
+                                <div class="form-error">{{ form.institution.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">Password *</label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                    <div class="form-error">{{ form.password1.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirm Password *</label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                    <div class="form-error">{{ form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary btn-full" @click="nextStep()">
+                            Continue
+                        </button>
+                    </div>
+                    
+                    <!-- Step 2: Role Selection -->
+                    <div x-show="step === 2" x-transition class="form-step" style="display: none;">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-semibold mb-2">Select Your Role</h3>
+                            <p class="text-sm text-muted">Choose your primary role in agricultural research publication</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            {% for value, label in form.role.field.choices %}
+                                <div class="role-card" 
+                                     @click="selectRole('{{ value }}')"
+                                     :class="{ 'selected': selectedRole === '{{ value }}' }">
+                                    <div class="role-icon">
+                                        {% if value == 'author' %}🌱
+                                        {% elif value == 'reviewer' %}🔬
+                                        {% elif value == 'journal_editor' %}📝
+                                        {% elif value == 'section_editor' %}🏛️
+                                        {% elif value == 'editor_in_chief' %}👨‍🎓
+                                        {% elif value == 'administrator' %}⚙️
+                                        {% endif %}
+                                    </div>
+                                    <h3 class="font-semibold mb-2">{{ label }}</h3>
+                                    <p class="text-sm text-muted">
+                                        {% if value == 'author' %}Submit agricultural research manuscripts
+                                        {% elif value == 'reviewer' %}Review agricultural science manuscripts
+                                        {% elif value == 'journal_editor' %}Assess manuscripts for scope and quality
+                                        {% elif value == 'section_editor' %}Manage reviews for specific agricultural fields
+                                        {% elif value == 'editor_in_chief' %}Make final publication decisions
+                                        {% elif value == 'administrator' %}System oversight and configuration
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Hidden role input -->
+                        <input type="hidden" name="{{ form.role.name }}" :value="selectedRole">
+                        
+                        <!-- Role-specific fields -->
+                        <div x-show="selectedRole === 'author' || selectedRole === 'reviewer'" 
+                             x-transition class="form-group mt-6">
+                            <label class="form-label">Research Expertise Keywords *</label>
+                            {{ form.expertise_keywords }}
+                            {% if form.expertise_keywords.help_text %}
+                                <div class="text-xs text-muted mt-1">{{ form.expertise_keywords.help_text }}</div>
+                            {% endif %}
+                            {% if form.expertise_keywords.errors %}
+                                <div class="form-error">{{ form.expertise_keywords.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div x-show="selectedRole === 'reviewer'" 
+                             x-transition class="form-group">
+                            <label class="form-label">Research Areas Description *</label>
+                            {{ form.research_areas }}
+                            {% if form.research_areas.errors %}
+                                <div class="form-error">{{ form.research_areas.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <p class="text-sm text-muted">You can request additional roles after account verification</p>
+                        </div>
+                        
+                        <div class="flex gap-4 mt-6">
+                            <button type="button" class="btn btn-secondary" @click="previousStep()">
+                                ← Back
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-primary flex-1" 
+                                    @click="nextStep()"
+                                    :disabled="!selectedRole">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Final Details & Submit -->
+                    <div x-show="step === 3" x-transition class="form-step" style="display: none;">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-semibold mb-2">Complete Registration</h3>
+                            <p class="text-sm text-muted">Final details and terms acceptance</p>
+                        </div>
+                        
+                        <!-- Optional fields -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">Department</label>
+                                {{ form.department }}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Position/Title</label>
+                                {{ form.position }}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                {{ form.terms_accepted }}
+                                <label for="{{ form.terms_accepted.id_for_label }}" class="form-label" style="margin-bottom: 0;">
+                                    I accept the 
+                                    <a href="#" class="text-blue-600 hover:text-blue-500">Terms and Conditions</a> 
+                                    and 
+                                    <a href="#" class="text-blue-600 hover:text-blue-500">Privacy Policy</a>
+                                    <span class="text-red-500">*</span>
+                                </label>
+                            </div>
+                            {% if form.terms_accepted.errors %}
+                                <div class="form-error">{{ form.terms_accepted.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Non-field Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="rounded-md bg-red-50 p-4 mb-4">
+                                <div class="text-sm text-red-800">
+                                    {{ form.non_field_errors.0 }}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="flex gap-4">
+                            <button type="button" class="btn btn-secondary" @click="previousStep()">
+                                ← Back
+                            </button>
+                            <button type="submit" 
+                                    class="btn btn-primary flex-1"
+                                    :disabled="!termsAccepted"
+                                    :class="{ 'opacity-50 cursor-not-allowed': !termsAccepted }">
+                                <svg class="htmx-indicator animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Create Account
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer text-center">
+                <button class="btn btn-secondary" onclick="window.location.href='{% url 'users:login' %}'">
+                    ← Back to Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function registrationForm() {
+    return {
+        step: 1,
+        selectedRole: '{{ form.role.value|default:"" }}',
+        termsAccepted: {{ form.terms_accepted.value|yesno:"true,false" }},
+        
+        nextStep() {
+            if (this.step < 3) {
+                this.step++;
+            }
+        },
+        
+        previousStep() {
+            if (this.step > 1) {
+                this.step--;
+            }
+        },
+        
+        selectRole(role) {
+            this.selectedRole = role;
+            // Update the hidden input
+            document.querySelector('input[name="{{ form.role.name }}"]').value = role;
+        },
+        
+        init() {
+            // Watch for role changes to show/hide conditional fields
+            this.$watch('selectedRole', (value) => {
+                console.log('Selected role:', value);
+            });
+            
+            // Watch for terms acceptance
+            this.$watch('termsAccepted', (value) => {
+                console.log('Terms accepted:', value);
+            });
+        }
+    }
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Additional registration form enhancements
+document.addEventListener('DOMContentLoaded', function() {
+    // Add form validation
+    const form = document.getElementById('registration-form');
+    if (form) {
+        const inputs = form.querySelectorAll('input[required]');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+        });
+    }
+});
+
+function validateField(field) {
+    const value = field.value.trim();
+    const fieldGroup = field.closest('.form-group');
+    let errorElement = fieldGroup.querySelector('.form-error');
+    
+    // Remove existing error if field is now valid
+    if (value && field.checkValidity()) {
+        if (errorElement && !errorElement.textContent.includes('This field is required')) {
+            errorElement.remove();
+        }
+    }
+}
+
+// Handle HTMX responses
+document.body.addEventListener('htmx:responseError', function(evt) {
+    console.error('Registration error:', evt.detail.xhr.responseText);
+});
+
+document.body.addEventListener('htmx:afterRequest', function(evt) {
+    if (evt.detail.successful) {
+        // Check if we need to redirect
+        const response = evt.detail.xhr.responseText;
+        if (response.includes('registration-success') || response.includes('email-verify')) {
+            // Allow HTMX to handle the response normally
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

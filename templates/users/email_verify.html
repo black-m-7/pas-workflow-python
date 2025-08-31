@@ -1,0 +1,114 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Email Verification - PAS Workflow System{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-sidebar">
+        <div class="card" style="max-width: 500px; width: 100%;">
+            <div class="card-header text-center">
+                <img class="logo" src="{% static 'images/pas_logo.png' %}" style="width: 8rem; margin: 0 auto 1rem;" onerror="this.style.display='none'"/>
+                <h1 class="card-title">Email Verification</h1>
+                <p class="card-subtitle">Account verification status</p>
+                
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step completed">1. Basic Info</div>
+                    <div class="step completed">2. Role Selection</div>
+                    <div class="step {% if success %}completed{% else %}active{% endif %}">3. Verification</div>
+                </div>
+            </div>
+            
+            <div class="card-body text-center">
+                {% if success %}
+                    <!-- Success State -->
+                    <div class="mb-4">
+                        <div class="user-avatar" style="margin: 0 auto; background: var(--accent-secondary);">✓</div>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Email Verified Successfully!</h3>
+                    <p class="text-sm mb-4">{{ message }}</p>
+                    <p class="text-xs text-muted mb-4">You can now sign in to your account and access all features of the PAS Workflow System.</p>
+                    
+                    {% if user and not user.profile_completed %}
+                        <div class="alert alert-info mb-4 text-left">
+                            <strong>Complete Your Profile:</strong> To get the most out of the system, please complete your profile with additional information after signing in.
+                        </div>
+                    {% endif %}
+                    
+                    <button type="button" class="btn btn-primary btn-full mb-2" onclick="window.location.href='{% url 'users:login' %}'">
+                        Sign In Now
+                    </button>
+                    
+                    {% if user and not user.profile_completed %}
+                        <button type="button" class="btn btn-outline" onclick="window.location.href='{% url 'users:profile_complete' %}'">
+                            Complete Profile Later
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <!-- Error State -->
+                    <div class="mb-4">
+                        <div class="user-avatar" style="margin: 0 auto; background: var(--accent-danger);">✗</div>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Verification Failed</h3>
+                    <p class="text-sm mb-4">{{ message }}</p>
+                    
+                    <div class="alert alert-warning mb-4 text-left">
+                        <strong>What to do next:</strong>
+                        <ul class="list-disc list-inside mt-2 text-xs">
+                            <li>Check if you're using the correct verification link</li>
+                            <li>The link may have expired (valid for 24 hours)</li>
+                            <li>Request a new verification email</li>
+                            <li>Contact support if the problem persists</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary btn-full mb-2" onclick="window.location.href='{% url 'users:resend_verification' %}'">
+                        Request New Verification Email
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="window.location.href='{% url 'users:login' %}'">
+                        Back to Sign In
+                    </button>
+                {% endif %}
+            </div>
+            
+            <div class="card-footer text-center">
+                <p class="text-xs text-muted mb-1">Need help?</p>
+                <a href="mailto:support@pas-workflow.edu.ph" class="text-xs text-muted hover:text-gray-900">Contact support</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.alert-info {
+    background: #dbeafe;
+    border: 1px solid #3b82f6;
+    color: #1d4ed8;
+}
+
+.alert-warning {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+}
+
+.user-avatar {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.5rem;
+}
+</style>
+{% endblock %}
