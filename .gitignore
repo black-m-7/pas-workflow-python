@@ -151,7 +151,3 @@ Thumbs.db
 
 # Backup files
 *.bak
-
-# Claude
-.claude/
-prototypes/

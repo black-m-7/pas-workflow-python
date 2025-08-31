@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Review Invitation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-success {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-checkbox input {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: var(--accent-primary);
+            margin-top: 0.125rem;
+        }
+
+        .form-checkbox label {
+            flex: 1;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .manuscript-info {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .manuscript-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .manuscript-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .deadline-info {
+            background: var(--accent-warning);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .deadline-info strong {
+            display: block;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-info {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #dc2626;
+        }
+
+        .reviewer-match {
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .decision-panel {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .decision-buttons {
+            display: flex;
+            gap: 1rem;
+            /* margin-top: 1.5rem; */
+            justify-content: center;
+        }
+
+        .decline-section {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .decision-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Reviewer Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M21.99 4c0-1.1-.89-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/>
+                            </svg>
+                            Invitations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"/>
+                            </svg>
+                            Active Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,12L11,14L15,10L20,15L20,8L13,8L15,10L11,6L7,10L3,6L3,18L9,12Z"/>
+                            </svg>
+                            Completed Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            Profile & Expertise
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Review Invitation - MS-2025-0318-012</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Maria Santos</div>
+                            <div class="user-role">Plant Pathology Expert</div>
+                        </div>
+                        <div class="user-avatar">MS</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">📧 Review Invitation</h1>
+                        <p class="content-subtitle">You've been invited to review a manuscript that matches your expertise</p>
+                    </div>
+
+                    <!-- Deadline Alert -->
+                    <div class="deadline-info">
+                        <strong>Response Required by March 25, 2025</strong>
+                        <div>Please respond to this invitation within 7 days</div>
+                    </div>
+
+                    <!-- Manuscript Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Manuscript Details</h2>
+                                <p class="card-subtitle">Review the manuscript information and abstract</p>
+                            </div>
+                            <div class="reviewer-match">95% Expertise Match</div>
+                        </div>
+
+                        <div class="manuscript-info">
+                            <div class="manuscript-title">Novel Biocontrol Agents for Late Blight Management in Potato Production</div>
+                            <div class="manuscript-meta"><strong>Manuscript ID:</strong> MS-2025-0318-012</div>
+                            <div class="manuscript-meta"><strong>Research Area:</strong> Plant Pathology</div>
+                            <div class="manuscript-meta"><strong>Manuscript Type:</strong> Original Research Article</div>
+                            <div class="manuscript-meta"><strong>Keywords:</strong> late blight, biocontrol, Phytophthora infestans, sustainable agriculture, potato disease management</div>
+                            <div class="manuscript-meta"><strong>Estimated Length:</strong> ~6,800 words, 48 references, 4 figures</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Abstract</label>
+                            <textarea class="form-input" rows="8" readonly>Late blight caused by Phytophthora infestans remains a devastating disease in potato production systems worldwide. This study evaluated the efficacy of novel biocontrol agents for managing late blight in field conditions across three growing seasons (2022-2024). We tested five bacterial isolates (Bacillus spp.) and three fungal antagonists (Trichoderma spp.) in combination with reduced-dose fungicide applications. Field trials were conducted at three locations with different climatic conditions. Results showed that the combination of Bacillus subtilis strain BP-23 with 50% reduced fungicide application achieved 89% disease control efficiency, comparable to full-dose chemical treatment (92%). The biocontrol treatment also improved soil microbial diversity by 34% and reduced chemical residues by 60%. Economic analysis revealed a 15% reduction in production costs while maintaining yield quality. These findings demonstrate the potential for sustainable late blight management through integrated biocontrol strategies, offering environmentally friendly alternatives for potato growers in tropical and subtropical regions.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Review Timeline -->
+                    <div class="timeline-info">
+                        <div class="timeline-title">Review Timeline & Expectations</div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">1</div>
+                            <div><strong>Response Deadline:</strong> March 25, 2025 (7 days to accept/decline)</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">2</div>
+                            <div><strong>Review Period:</strong> 3 weeks from acceptance (until April 15, 2025)</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">3</div>
+                            <div><strong>Extension Available:</strong> Up to 1 additional week upon request</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">4</div>
+                            <div><strong>Reminders:</strong> Automatic reminders at weeks 2 and 3</div>
+                        </div>
+                    </div>
+
+                    <!-- Why You Were Selected -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Why You Were Selected</h2>
+                        </div>
+                        <div class="alert alert-info">
+                            <strong>AI Matching Analysis:</strong> You were selected based on your expertise in plant pathology, biocontrol agents, and sustainable disease management. Your recent publications and review history indicate strong alignment with this manuscript's research focus.
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <div>
+                                <h4 class="font-semibold mb-2">Your Expertise Match</h4>
+                                <ul style="margin-left: 1.5rem; color: var(--text-secondary);">
+                                    <li>Plant pathology and disease management</li>
+                                    <li>Biocontrol mechanisms</li>
+                                    <li>Sustainable agriculture practices</li>
+                                    <li>Field trial methodologies</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Your Review Performance</h4>
+                                <ul style="margin-left: 1.5rem; color: var(--text-secondary);">
+                                    <li>Quality Score: 4.8/5.0</li>
+                                    <li>Avg Response Time: 2.3 days</li>
+                                    <li>Completion Rate: 96%</li>
+                                    <li>Recent Reviews: 3 this year</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conflict of Interest Check -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">🛡️ Conflict of Interest Declaration</h2>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <strong>Important:</strong> Please carefully review for any potential conflicts of interest before accepting this review.
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="coi-1" required>
+                                <label for="coi-1">
+                                    <strong>Author Relationship:</strong> I do not have any personal, professional, or financial relationships with any of the authors that could inappropriately influence my review.
+                                </label>
+                            </div>
+                            
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="coi-2" required>
+                                <label for="coi-2">
+                                    <strong>Institutional Conflict:</strong> I am not affiliated with the same institution as the authors, or if I am, I can provide an unbiased review.
+                                </label>
+                            </div>
+                            
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="coi-3" required>
+                                <label for="coi-3">
+                                    <strong>Research Conflict:</strong> I am not currently working on closely related research that would create a competitive conflict of interest.
+                                </label>
+                            </div>
+                            
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="coi-4" required>
+                                <label for="coi-4">
+                                    <strong>Financial Interest:</strong> I have no financial interests that could be affected by the publication of this manuscript.
+                                </label>
+                            </div>
+                            
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="coi-5" required>
+                                <label for="coi-5">
+                                    <strong>Expertise Confirmation:</strong> I have sufficient expertise in the subject area to provide a competent review.
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Additional Comments on Conflicts (Optional)</label>
+                            <textarea class="form-input" rows="3" placeholder="If you have any potential conflicts to disclose or want to clarify your expertise, please explain here..."></textarea>
+                        </div>
+                    </div> -->
+
+                    <!-- Decision Panel -->
+                    <div class="decision-panel">
+                        <!-- <h3 class="font-semibold mb-4">Your Decision</h3> -->
+                        
+                        <!-- <div class="alert alert-info" id="decision-status">
+                            <strong>Please complete the conflict of interest declaration above before making your decision.</strong>
+                        </div> -->
+
+                        <div class="decision-buttons">
+                            <button class="btn btn-success" id="accept-btn" onclick="acceptReview()" disabled>
+                                ✓ Accept Review
+                            </button>
+                            <button class="btn btn-danger" onclick="showDeclineForm()">
+                                ✗ Decline Review
+                            </button>
+                            <button class="btn btn-secondary" onclick="suggestAlternative()">
+                                👥 Suggest Alternative Reviewer
+                            </button>
+                        </div>
+
+                        <!-- Decline Section -->
+                        <div class="decline-section" id="decline-section">
+                            <h4 class="font-semibold mb-4">Reason for Declining</h4>
+                            <div class="form-group">
+                                <div class="form-checkbox">
+                                    <input type="radio" name="decline-reason" value="time" id="decline-time">
+                                    <label for="decline-time">Insufficient time to complete review by deadline</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="radio" name="decline-reason" value="expertise" id="decline-expertise">
+                                    <label for="decline-expertise">Outside my area of expertise</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="radio" name="decline-reason" value="conflict" id="decline-conflict">
+                                    <label for="decline-conflict">Conflict of interest</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="radio" name="decline-reason" value="workload" id="decline-workload">
+                                    <label for="decline-workload">Current workload too high</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="radio" name="decline-reason" value="other" id="decline-other">
+                                    <label for="decline-other">Other reason</label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Additional Comments (Optional)</label>
+                                <textarea class="form-input" rows="3" placeholder="Please provide any additional details..."></textarea>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button class="btn btn-danger" onclick="submitDecline()">Submit Decline</button>
+                                <button class="btn btn-outline" onclick="hideDeclineForm()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setupConflictChecks();
+        });
+
+        function setupConflictChecks() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"][required]');
+            const acceptBtn = document.getElementById('accept-btn');
+            const statusDiv = document.getElementById('decision-status');
+            
+            function updateAcceptButton() {
+                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                
+                acceptBtn.disabled = !allChecked;
+                
+                if (allChecked) {
+                    statusDiv.innerHTML = '<strong>✅ Conflict Declaration Complete:</strong> You can now accept or decline this review invitation.';
+                    statusDiv.className = 'alert alert-info';
+                } else {
+                    statusDiv.innerHTML = '<strong>Please complete the conflict of interest declaration above before making your decision.</strong>';
+                    statusDiv.className = 'alert alert-warning';
+                }
+            }
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateAcceptButton);
+            });
+        }
+
+        function acceptReview() {
+            if (!document.getElementById('accept-btn').disabled) {
+                const acceptBtn = document.getElementById('accept-btn');
+                acceptBtn.textContent = 'Accepting...';
+                acceptBtn.disabled = true;
+                
+                setTimeout(() => {
+                    alert('🎉 Review Accepted!\n\nManuscript: MS-2025-0318-012\n"Novel Biocontrol Agents for Late Blight Management"\n\n📅 Review Timeline:\n• Review deadline: April 15, 2025 (3 weeks)\n• Extension available: +1 week upon request\n• Automatic reminders: Week 2 & 3\n\n✅ Next Steps:\n• Download manuscript files from Active Reviews\n• Complete review using our online form\n• Submit recommendation by deadline\n\nThank you for contributing to agricultural research quality!');
+                    
+                    // Redirect to active reviews
+                    window.location.href = '#active-reviews';
+                }, 1500);
+            }
+        }
+
+        function showDeclineForm() {
+            document.getElementById('decline-section').style.display = 'block';
+        }
+
+        function hideDeclineForm() {
+            document.getElementById('decline-section').style.display = 'none';
+        }
+
+        function submitDecline() {
+            const reason = document.querySelector('input[name="decline-reason"]:checked');
+            
+            if (!reason) {
+                alert('Please select a reason for declining.');
+                return;
+            }
+            
+            const reasonText = reason.nextElementSibling.textContent;
+            
+            if (confirm(`Decline this review invitation?\n\nReason: ${reasonText}\n\nThis action cannot be undone.`)) {
+                alert('✅ Review Declined\n\nYour response has been recorded and the Section Editor will be notified. Thank you for your prompt response.\n\nThe system will automatically suggest alternative reviewers with similar expertise.');
+                
+                // Redirect to dashboard
+                window.location.href = '#dashboard';
+            }
+        }
+
+        function suggestAlternative() {
+            const suggestion = prompt('Please suggest an alternative reviewer (name and email):');
+            
+            if (suggestion && suggestion.trim()) {
+                alert(`✅ Alternative Reviewer Suggested\n\nSuggestion: ${suggestion}\n\nYour suggestion has been forwarded to the Section Editor. They will consider your recommendation when selecting a replacement reviewer.\n\nPlease also respond to the original invitation (Accept or Decline).`);
+            }
+        }
+    </script>
+</body>
+</html>

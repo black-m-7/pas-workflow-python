@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Editor-in-Chief Profile Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .form-checkbox input {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent-primary);
+            margin-top: 0.125rem;
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .leadership-card {
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            background: var(--bg-secondary);
+        }
+
+        .leadership-icon {
+            width: 3rem;
+            height: 3rem;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .decision-policy {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .decision-policy:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .decision-policy.selected {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .metric-target {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Editor-in-Chief Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11M11,9H13V7H11"/>
+                            </svg>
+                            Pending Decisions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+                            </svg>
+                            Journal Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2C13.1,2 14,2.9 14,4C14,5.1 13.1,6 12,6C10.9,6 10,5.1 10,4C10,2.9 10.9,2 12,2M21,9V7L15,1H5C3.89,1 3,1.89 3,3V21A2,2 0 0,0 5,23H19A2,2 0 0,0 21,21V9M19,9H14V4H5V19H19V9Z"/>
+                            </svg>
+                            Editorial Board
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            Profile Setup
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Editor-in-Chief Profile Setup</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Robert Thompson</div>
+                            <div class="user-role">Editor-in-Chief</div>
+                        </div>
+                        <div class="user-avatar">RT</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Complete Your Editor-in-Chief Profile</h1>
+                        <p class="content-subtitle">Configure your leadership preferences and publication standards for the journal</p>
+                    </div>
+
+                    <!-- Progress Indicator -->
+                    <!-- <div class="step-indicator">
+                        <div class="step completed">✓ Account Created</div>
+                        <div class="step active">👨‍🎓 Leadership Setup</div>
+                        <div class="step">📊 Decision Framework</div>
+                        <div class="step">🎯 Journal Goals</div>
+                        <div class="step">🚀 Ready to Lead</div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 25%;"></div>
+                    </div> -->
+
+                    <!-- Leadership Overview -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">👨‍🎓 Editorial Leadership Responsibilities</h2>
+                                <p class="card-subtitle">Understanding your role as the final decision authority</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>Your Authority:</strong> As Editor-in-Chief, you have final authority over all publication decisions. You review Section Editor recommendations and make the ultimate accept/reject decisions for manuscripts.
+                        </div>
+
+                        <div class="grid grid-cols-3">
+                            <div class="leadership-card">
+                                <div class="leadership-icon" style="background: var(--accent-primary); color: white;">⚖️</div>
+                                <div class="font-semibold mb-2">Final Decision Authority</div>
+                                <div class="text-sm text-secondary">Review SE recommendations and make publication decisions</div>
+                            </div>
+                            <div class="leadership-card">
+                                <div class="leadership-icon" style="background: var(--accent-secondary); color: white;">🎯</div>
+                                <div class="font-semibold mb-2">Journal Quality Standards</div>
+                                <div class="text-sm text-secondary">Maintain and enhance journal impact and reputation</div>
+                            </div>
+                            <div class="leadership-card">
+                                <div class="leadership-icon" style="background: var(--accent-warning); color: white;">👥</div>
+                                <div class="font-semibold mb-2">Editorial Board Oversight</div>
+                                <div class="text-sm text-secondary">Manage and develop editorial team performance</div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Professional Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Professional Information</h2>
+                                <p class="card-subtitle">Your credentials and editorial leadership background</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-input" value="Dr. Robert Thompson" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Academic Title *</label>
+                                <select class="form-select" required>
+                                    <option value="">Select Title</option>
+                                    <option>Distinguished Professor</option>
+                                    <option>Professor Emeritus</option>
+                                    <option>Full Professor</option>
+                                    <option>Research Director</option>
+                                    <option>Department Chair</option>
+                                    <option>Institute Director</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Institution/Organization *</label>
+                            <input type="text" class="form-input" placeholder="Primary institutional affiliation" required>
+                        </div>
+                        <!-- <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Years as Editor-in-Chief Experience</label>
+                                <select class="form-select">
+                                    <option value="">Select Experience</option>
+                                    <option>New to EIC role</option>
+                                    <option>1-3 years</option>
+                                    <option>4-7 years</option>
+                                    <option>8-15 years</option>
+                                    <option>15+ years</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Other Editorial Leadership Roles</label>
+                                <input type="number" class="form-input" placeholder="Number of other EIC/editorial positions">
+                            </div>
+                        </div> -->
+                        <!-- <div class="form-group">
+                            <label class="form-label">Editorial Philosophy Statement</label>
+                            <textarea class="form-input" rows="3" placeholder="Brief statement of your editorial philosophy and vision for the journal"></textarea>
+                        </div> -->
+                        <button type="button" class="btn btn-primary">Update Information</button>
+                    </div>
+
+                    <!-- Decision Making Framework -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">⚖️ Decision Making Framework</h2>
+                                <p class="card-subtitle">Configure your publication decision criteria and standards</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Decision Making Approach</label>
+                            <div class="grid grid-cols-2" style="gap: 1rem;">
+                                <div class="decision-policy selected" onclick="selectDecisionPolicy(this, 'consensus-based')">
+                                    <div class="font-semibold mb-2">🤝 Consensus-Based</div>
+                                    <div class="text-sm text-secondary">Heavily weight SE recommendations and reviewer consensus</div>
+                                    <div class="text-xs text-muted mt-2">Best for maintaining consistency across sections</div>
+                                </div>
+                                <div class="decision-policy" onclick="selectDecisionPolicy(this, 'quality-focused')">
+                                    <div class="font-semibold mb-2">🎯 Quality-Focused</div>
+                                    <div class="text-sm text-secondary">Balance SE input with independent quality assessment</div>
+                                    <div class="text-xs text-muted mt-2">Ideal for maintaining high standards</div>
+                                </div>
+                                <div class="decision-policy" onclick="selectDecisionPolicy(this, 'impact-driven')">
+                                    <div class="font-semibold mb-2">📈 Impact-Driven</div>
+                                    <div class="text-sm text-secondary">Prioritize manuscripts with high potential impact</div>
+                                    <div class="text-xs text-muted mt-2">Focus on advancing journal reputation</div>
+                                </div>
+                                <div class="decision-policy" onclick="selectDecisionPolicy(this, 'developmental')">
+                                    <div class="font-semibold mb-2">🌱 Developmental</div>
+                                    <div class="text-sm text-secondary">Support author development while maintaining standards</div>
+                                    <div class="text-xs text-muted mt-2">Encourage emerging researchers</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Final Decision Criteria Priorities</label>
+                            <div class="space-y-3">
+                                <div class="metric-target">
+                                    <span class="font-medium">Section Editor Recommendation</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>Critical Importance (80%)</option>
+                                        <option selected>High Importance (60%)</option>
+                                        <option>Moderate Importance (40%)</option>
+                                        <option>Supporting Factor (20%)</option>
+                                    </select>
+                                </div>
+                                <div class="metric-target">
+                                    <span class="font-medium">Reviewer Quality & Consensus</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>Critical Importance (80%)</option>
+                                        <option selected>High Importance (60%)</option>
+                                        <option>Moderate Importance (40%)</option>
+                                        <option>Supporting Factor (20%)</option>
+                                    </select>
+                                </div>
+                                <div class="metric-target">
+                                    <span class="font-medium">Journal Fit & Scope</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>Critical Importance (80%)</option>
+                                        <option>High Importance (60%)</option>
+                                        <option selected>Moderate Importance (40%)</option>
+                                        <option>Supporting Factor (20%)</option>
+                                    </select>
+                                </div>
+                                <div class="metric-target">
+                                    <span class="font-medium">Potential Impact & Innovation</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>Critical Importance (80%)</option>
+                                        <option>High Importance (60%)</option>
+                                        <option selected>Moderate Importance (40%)</option>
+                                        <option>Supporting Factor (20%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Decision Process Preferences</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="detailed-review" checked>
+                                <label for="detailed-review" class="form-label">Review complete manuscript packages for all decisions</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="se-consultation">
+                                <label for="se-consultation" class="form-label">Consult with Section Editors on borderline cases</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="independent-assessment">
+                                <label for="independent-assessment" class="form-label">Conduct independent assessment before reviewing SE recommendations</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="appeal-process">
+                                <label for="appeal-process" class="form-label">Allow author appeals for rejected manuscripts</label>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Journal Standards & Policies -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">📋 Journal Standards & Editorial Policies</h2>
+                                <p class="card-subtitle">Define quality standards and special policy preferences</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Publication Standards Level</label>
+                            <select class="form-select">
+                                <option>Conservative (High rejection rate, top-tier standards)</option>
+                                <option selected>Rigorous (Balanced quality and accessibility)</option>
+                                <option>Inclusive (Support developing researchers while maintaining quality)</option>
+                                <option>Developmental (Focus on mentoring and improvement)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Special Publication Categories</label>
+                            <div class="grid grid-cols-2" style="gap: 0.5rem;">
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="rapid-publications">
+                                    <label for="rapid-publications" class="form-label">Support rapid publication track for urgent research</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="student-research">
+                                    <label for="student-research" class="form-label">Dedicated section for outstanding student research</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="interdisciplinary">
+                                    <label for="interdisciplinary" class="form-label">Encourage interdisciplinary agricultural research</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="methodological">
+                                    <label for="methodological" class="form-label">Accept purely methodological/technical papers</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="negative-results">
+                                    <label for="negative-results" class="form-label">Publish important negative or null results</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="replication-studies">
+                                    <label for="replication-studies" class="form-label">Welcome replication studies</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Geographic & Diversity Preferences</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="global-representation" checked>
+                                <label for="global-representation" class="form-label">Actively seek global geographic representation</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="developing-nations">
+                                <label for="developing-nations" class="form-label">Support research from developing agricultural nations</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="language-support">
+                                <label for="language-support" class="form-label">Provide language editing support for non-native speakers</label>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Performance Goals & Journal Metrics -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">🎯 Performance Goals & Journal Metrics</h2>
+                                <p class="card-subtitle">Set targets for journal performance and quality</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-success">
+                            <strong>📊 Journal Leadership:</strong> These goals help guide editorial decisions and measure journal success under your leadership.
+                        </div>
+
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Target Impact Factor Growth</label>
+                                <select class="form-select">
+                                    <option>Maintain current level</option>
+                                    <option>5-10% annual growth</option>
+                                    <option selected>10-15% annual growth</option>
+                                    <option>15-20% annual growth</option>
+                                    <option>Aggressive growth (20%+)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Publication Volume Target</label>
+                                <select class="form-select">
+                                    <option>Reduce volume, increase quality</option>
+                                    <option selected>Maintain current volume</option>
+                                    <option>Moderate increase (10-20%)</option>
+                                    <option>Significant increase (20%+)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Target Processing Time</label>
+                                <select class="form-select">
+                                    <option>≤ 6 weeks (very fast)</option>
+                                    <option selected>≤ 8 weeks (fast)</option>
+                                    <option>≤ 12 weeks (standard)</option>
+                                    <option>Quality over speed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target Acceptance Rate</label>
+                                <select class="form-select">
+                                    <option>30-40% (very selective)</option>
+                                    <option>40-50% (selective)</option>
+                                    <option selected>50-65% (balanced)</option>
+                                    <option>65-75% (inclusive)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Quality Metrics Priorities</label>
+                            <div class="space-y-2">
+                                <div class="metric-target">
+                                    <span class="text-sm font-medium">Author Satisfaction Score</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>≥ 4.8/5.0 (excellent)</option>
+                                        <option selected>≥ 4.5/5.0 (very good)</option>
+                                        <option>≥ 4.2/5.0 (good)</option>
+                                        <option>≥ 4.0/5.0 (acceptable)</option>
+                                    </select>
+                                </div>
+                                <div class="metric-target">
+                                    <span class="text-sm font-medium">Reviewer Completion Rate</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>≥ 95% on time</option>
+                                        <option selected>≥ 90% on time</option>
+                                        <option>≥ 85% on time</option>
+                                        <option>≥ 80% on time</option>
+                                    </select>
+                                </div>
+                                <div class="metric-target">
+                                    <span class="text-sm font-medium">Editorial Board Performance</span>
+                                    <select class="form-select" style="width: auto;">
+                                        <option>≥ 95% target achievement</option>
+                                        <option selected>≥ 90% target achievement</option>
+                                        <option>≥ 85% target achievement</option>
+                                        <option>≥ 80% target achievement</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Communication & Leadership Style -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">💬 Communication & Leadership Style</h2>
+                                <p class="card-subtitle">Configure your interaction preferences with the editorial team</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Editorial Board Communication</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="monthly-meetings" checked>
+                                <label for="monthly-meetings" class="form-label">Monthly editorial board meetings</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="quarterly-reviews" checked>
+                                <label for="quarterly-reviews" class="form-label">Quarterly performance reviews with Section Editors</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="annual-retreat">
+                                <label for="annual-retreat" class="form-label">Annual editorial board strategic retreat</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="open-door">
+                                <label for="open-door" class="form-label">Open door policy for editorial consultations</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Decision Communication Preferences</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="detailed-feedback" checked>
+                                <label for="detailed-feedback" class="form-label">Provide detailed feedback on all decisions</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="se-development">
+                                <label for="se-development" class="form-label">Offer development feedback to Section Editors</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="transparent-criteria">
+                                <label for="transparent-criteria" class="form-label">Share decision criteria transparently with editors</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Notification Preferences</label>
+                            <div class="grid grid-cols-2" style="gap: 0.5rem;">
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="urgent-decisions" checked>
+                                    <label for="urgent-decisions" class="form-label">Immediate alerts for urgent decisions</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="weekly-summaries" checked>
+                                    <label for="weekly-summaries" class="form-label">Weekly journal performance summaries</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="milestone-alerts">
+                                    <label for="milestone-alerts" class="form-label">Alerts for journal milestones and achievements</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="problem-escalation">
+                                    <label for="problem-escalation" class="form-label">Automatic escalation of editorial problems</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Action Buttons -->
+                    <!-- <div class="flex justify-between mt-4">
+                        <button type="button" class="btn btn-secondary">Save Draft</button>
+                        <div class="flex gap-4">
+                            <button type="button" class="btn btn-outline" onclick="previewLeadershipProfile()">Preview Leadership Profile</button>
+                            <button type="button" class="btn btn-primary" onclick="completeLeadershipSetup()">Continue to Decision Framework</button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectDecisionPolicy(element, policy) {
+            // Remove selection from all decision policies
+            document.querySelectorAll('.decision-policy').forEach(card => {
+                card.classList.remove('selected');
+            });
+            // Add selection to clicked policy
+            element.classList.add('selected');
+            console.log('Selected decision policy:', policy);
+        }
+
+        function previewLeadershipProfile() {
+            alert('Preview would show your complete leadership profile including decision criteria, quality standards, and performance goals.');
+        }
+
+        function completeLeadershipSetup() {
+            // Validate required fields
+            const requiredFields = document.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'var(--accent-danger)';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = 'var(--border-medium)';
+                }
+            });
+            
+            if (isValid) {
+                // Update progress through all remaining steps
+                document.querySelector('.step.active').classList.remove('active');
+                document.querySelector('.step.active').classList.add('completed');
+                document.querySelectorAll('.step')[2].classList.add('active');
+                document.querySelector('.progress-fill').style.width = '50%';
+                
+                alert('Leadership setup completed! Configuring decision framework...');
+                
+                // Simulate decision framework setup
+                setTimeout(() => {
+                    document.querySelector('.step.active').classList.remove('active');
+                    document.querySelector('.step.active').classList.add('completed');
+                    document.querySelectorAll('.step')[3].classList.add('active');
+                    document.querySelector('.progress-fill').style.width = '75%';
+                    
+                    setTimeout(() => {
+                        document.querySelector('.step.active').classList.remove('active');
+                        document.querySelector('.step.active').classList.add('completed');
+                        document.querySelectorAll('.step')[4].classList.add('active');
+                        document.querySelector('.progress-fill').style.width = '100%';
+                        
+                        alert('Editor-in-Chief profile setup complete! You are now ready to lead the editorial process and make final publication decisions.');
+                    }, 1500);
+                }, 1500);
+            } else {
+                alert('Please fill in all required fields marked with *');
+            }
+        }
+
+        // Auto-save and validation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-save form data periodically
+            setInterval(() => {
+                console.log('Auto-saving EIC profile...');
+            }, 30000);
+            
+            // Real-time validation
+            document.querySelectorAll('input[required], select[required]').forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (!this.value.trim()) {
+                        this.style.borderColor = 'var(--accent-danger)';
+                    } else {
+                        this.style.borderColor = 'var(--border-medium)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

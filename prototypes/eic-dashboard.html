@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Editor-in-Chief Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-success {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--accent-warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--accent-secondary);
+        }
+
+        .stat-change.negative {
+            color: var(--accent-danger);
+        }
+
+        .manuscript-item {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: var(--card-bg);
+            transition: all 0.2s ease;
+        }
+
+        .manuscript-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .manuscript-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .manuscript-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .manuscript-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .manuscript-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-revision {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .priority-high {
+            border-left: 4px solid var(--accent-danger);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .table th {
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .table td {
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Editor-in-Chief Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11M11,9H13V7H11"/>
+                            </svg>
+                            Pending Decisions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+                            </svg>
+                            Journal Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2C13.1,2 14,2.9 14,4C14,5.1 13.1,6 12,6C10.9,6 10,5.1 10,4C10,2.9 10.9,2 12,2M21,9V7L15,1H5C3.89,1 3,1.89 3,3V21A2,2 0 0,0 5,23H19A2,2 0 0,0 21,21V9M19,9H14V4H5V19H19V9Z"/>
+                            </svg>
+                            Editorial Board
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Editor-in-Chief Dashboard</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Robert Thompson</div>
+                            <div class="user-role">Editor-in-Chief</div>
+                        </div>
+                        <div class="user-avatar">RT</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Editorial Leadership</h1>
+                        <p class="content-subtitle">Make final publication decisions and oversee journal quality</p>
+                    </div>
+
+                    <!-- EIC Stats -->
+                    <div class="grid grid-cols-4 mb-4">
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-danger);">5</div>
+                            <div class="stat-label">Pending Final Decisions</div>
+                            <div class="stat-change negative">2 urgent</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-primary);">23</div>
+                            <div class="stat-label">Manuscripts in Pipeline</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-secondary);">12</div>
+                            <div class="stat-label">Published This Month</div>
+                            <div class="stat-change positive">+20% vs last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--text-secondary);">68%</div>
+                            <div class="stat-label">Acceptance Rate</div>
+                            <div class="stat-change positive">Quality maintained</div>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Decisions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Final Decision Required</h2>
+                            <span class="text-sm text-secondary">Section Editor recommendations awaiting approval</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="manuscript-item priority-high">
+                                <div class="manuscript-header">
+                                    <div style="flex: 1;">
+                                        <div class="manuscript-title">Sustainable Pest Management in Rice Production</div>
+                                        <div class="manuscript-meta">MS-2025-0315-001 • Authors: Dr. Juan Rivera, Dr. Sofia Santos</div>
+                                        <div class="manuscript-meta">SE Recommendation: Accept with Minor Revisions • Reviews: 3 completed</div>
+                                        <div class="manuscript-meta">Section: Plant Protection • SE: Dr. Chen Wei</div>
+                                    </div>
+                                    <div class="manuscript-status status-revision">Decision Due</div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="alert alert-info">
+                                        <strong>SE Recommendation:</strong> Accept with minor revisions. All reviewers agreed on manuscript quality and significance. Authors should address statistical analysis concerns raised by Reviewer 2.
+                                    </div>
+                                </div>
+                                <div class="quick-actions">
+                                    <button class="btn btn-success btn-sm">Accept Recommendation</button>
+                                    <button class="btn btn-warning btn-sm">Request Additional Review</button>
+                                    <button class="btn btn-danger btn-sm">Reject</button>
+                                    <button class="btn btn-outline btn-sm">View Full Review Package</button>
+                                </div>
+                            </div>
+
+                            <div class="manuscript-item priority-high">
+                                <div class="manuscript-header">
+                                    <div style="flex: 1;">
+                                        <div class="manuscript-title">Climate-Smart Irrigation Systems for Drought Mitigation</div>
+                                        <div class="manuscript-meta">MS-2025-0317-009 • Authors: Dr. Roberto Silva, Dr. Priya Sharma</div>
+                                        <div class="manuscript-meta">SE Recommendation: Major Revisions Required • Reviews: 3 completed</div>
+                                        <div class="manuscript-meta">Section: Agricultural Engineering • SE: Dr. Lisa Park</div>
+                                    </div>
+                                    <div class="manuscript-status status-pending">Decision Due</div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="alert alert-warning">
+                                        <strong>SE Recommendation:</strong> Major revisions needed. While the research is valuable, reviewers identified significant methodological concerns and requested additional field validation data.
+                                    </div>
+                                </div>
+                                <div class="quick-actions">
+                                    <button class="btn btn-warning btn-sm">Accept Recommendation</button>
+                                    <button class="btn btn-danger btn-sm">Reject</button>
+                                    <button class="btn btn-outline btn-sm">View Full Review Package</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Overview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Manuscript Pipeline Status</h2>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Stage</th>
+                                        <th>Count</th>
+                                        <th>Avg. Days in Stage</th>
+                                        <th>Target</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Journal Editor Assessment</td>
+                                        <td>8</td>
+                                        <td>2.1 days</td>
+                                        <td>≤4 days</td>
+                                        <td><span class="manuscript-status status-approved">On Track</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Section Editor Evaluation</td>
+                                        <td>5</td>
+                                        <td>9.2 days</td>
+                                        <td>≤14 days</td>
+                                        <td><span class="manuscript-status status-approved">On Track</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Reviewer Assignment</td>
+                                        <td>3</td>
+                                        <td>4.8 days</td>
+                                        <td>≤7 days</td>
+                                        <td><span class="manuscript-status status-approved">On Track</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>External Review</td>
+                                        <td>12</td>
+                                        <td>18.5 days</td>
+                                        <td>≤21 days</td>
+                                        <td><span class="manuscript-status status-approved">On Track</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Final Decision</td>
+                                        <td>5</td>
+                                        <td>6.2 days</td>
+                                        <td>≤5 days</td>
+                                        <td><span class="manuscript-status status-revision">Attention Needed</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Journal Performance Analytics -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Publication Metrics</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="text-center">
+                                        <div class="stat-number" style="color: var(--accent-primary); font-size: 1.5rem;">47</div>
+                                        <div class="stat-label">Days Avg. Processing Time</div>
+                                        <div class="stat-change positive">-8 days vs last quarter</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="stat-number" style="color: var(--accent-secondary); font-size: 1.5rem;">92%</div>
+                                        <div class="stat-label">Author Satisfaction</div>
+                                        <div class="stat-change positive">+3% improvement</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="stat-number" style="color: var(--accent-warning); font-size: 1.5rem;">4.2</div>
+                                        <div class="stat-label">Impact Factor (Projected)</div>
+                                        <div class="stat-change positive">+0.3 vs last year</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="stat-number" style="color: var(--text-secondary); font-size: 1.5rem;">156</div>
+                                        <div class="stat-label">Submissions This Quarter</div>
+                                        <div class="stat-change positive">+12% growth</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Editorial Board Performance</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm">Journal Editors On-Time Rate</span>
+                                        <span class="text-sm font-medium">89%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 89%; background: var(--accent-secondary);"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm">Section Editors Efficiency</span>
+                                        <span class="text-sm font-medium">94%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 94%; background: var(--accent-primary);"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm">Reviewer Pool Utilization</span>
+                                        <span class="text-sm font-medium">76%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 76%; background: var(--accent-warning);"></div>
+                                    </div>
+                                </div>
+                                <div class="text-xs text-secondary">Target: >85% across all metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for action buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Simulate loading state
+                    const originalText = this.textContent;
+                    this.textContent = 'Loading...';
+                    this.disabled = true;
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.disabled = false;
+                    }, 1500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

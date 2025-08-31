@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - External Reviewer Profile Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --accent-purple: #8b5cf6;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .form-checkbox input {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent-primary);
+            margin-top: 0.125rem;
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin: 0.25rem;
+            cursor: pointer;
+            border: 1px solid var(--border-light);
+        }
+
+        .keyword-tag.selected {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .availability-card {
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .availability-card:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .availability-card.selected {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .items-start {
+            align-items: flex-start;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        option {
+            padding: 4px 0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Reviewer Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M21.99 4c0-1.1-.89-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/>
+                            </svg>
+                            Invitations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"/>
+                            </svg>
+                            Active Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,12L11,14L15,10L20,15L20,8L13,8L15,10L11,6L7,10L3,6L3,18L9,12Z"/>
+                            </svg>
+                            Completed Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            Profile & Expertise
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Reviewer Profile Setup</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Maria Santos</div>
+                            <div class="user-role">Plant Pathology Expert</div>
+                        </div>
+                        <div class="user-avatar">MS</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Complete Your Reviewer Profile</h1>
+                        <p class="content-subtitle">Set up your expertise profile to receive relevant manuscript review invitations</p>
+                    </div>
+
+                    <!-- Progress Indicator -->
+                    <!-- <div class="step-indicator">
+                        <div class="step completed">✓ Account Created</div>
+                        <div class="step active">🔬 Expertise Setup</div>
+                        <div class="step">🎯 AI Training</div>
+                        <div class="step">🚀 Ready to Review</div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div> -->
+
+                    <!-- Personal Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Professional Information</h2>
+                                <p class="card-subtitle">Your credentials and institutional affiliation</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-input" value="Dr. Maria Santos" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Highest Degree *</label>
+                                <select class="form-select" required>
+                                    <option value="">Select Degree</option>
+                                    <option>Ph.D.</option>
+                                    <option>Sc.D.</option>
+                                    <option>D.Sc.</option>
+                                    <option>Master's</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Current Position/Title *</label>
+                            <input type="text" class="form-input" placeholder="Professor, Research Scientist, Senior Researcher, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Institution/Organization *</label>
+                            <input type="text" class="form-input" placeholder="University, Research Institute, Agricultural Organization" required>
+                        </div>
+                        <!-- <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Years of Experience *</label>
+                                <select class="form-select" required>
+                                    <option value="">Select Experience</option>
+                                    <option>0-2 years</option>
+                                    <option>3-5 years</option>
+                                    <option>6-10 years</option>
+                                    <option>11-15 years</option>
+                                    <option>16-20 years</option>
+                                    <option>20+ years</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Country *</label>
+                                <select class="form-select" required>
+                                    <option value="">Select Country</option>
+                                    <option>Philippines</option>
+                                    <option>United States</option>
+                                    <option>Japan</option>
+                                    <option>Australia</option>
+                                    <option>India</option>
+                                    <option>Thailand</option>
+                                    <option>Vietnam</option>
+                                    <option>Indonesia</option>
+                                    <option>Malaysia</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div> -->
+                        <button type="button" class="btn btn-primary">Update Information</button>
+                    </div>
+
+                    <!-- Research Expertise -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">🧬 Research Expertise & Specialization</h2>
+                                <p class="card-subtitle">Help our AI system match you with relevant manuscripts</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>🤖 AI-Powered Matching:</strong> Your expertise profile is used by our AI system to identify manuscripts that best match your knowledge and experience.
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Primary Research Areas * (Select 3-5 main areas)</label>
+                            <select class="form-select" multiple size="8" required>
+                                <option>Agricultural Chemistry</option>
+                                <option>Agricultural Economics and Agribusiness Management</option>
+                                <option>Agricultural Engineering</option>
+                                <option>Agricultural Extension and Rural Sociology</option>
+                                <option>Animal Biotechnology</option>
+                                <option>Animal Physiology</option>
+                                <option>Community Development</option>
+                                <option>Crop Breeding and Genetics</option>
+                                <option>Crop Physiology</option>
+                                <option>Crop Production and Management</option>
+                                <option>Crop Protection</option>
+                                <option>Crop Science and Statistics</option>
+                                <option>Entomology</option>
+                                <option>Fisheries and Marine Sciences</option>
+                                <option>Food/Crop Processing/Storage</option>
+                                <option>Food Science</option>
+                                <option>Insect Taxonomy and Systematics</option>
+                                <option>Land and Water Resources Engineering</option>
+                                <option selected>Plant Pathology</option>
+                                <option>Postharvest Technology</option>
+                                <option>Soil Science</option>
+                                <option>Weed Science</option>
+                            </select>
+                            <div class="form-help">Hold Ctrl/Cmd to select multiple areas. Focus on your strongest expertise areas.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Specific Expertise Keywords *</label>
+                            <input type="text" class="form-input" value="plant diseases, fungal pathogens, disease resistance, integrated pest management" required>
+                            <div class="form-help">Comma-separated keywords that describe your specific expertise. These are crucial for AI matching.</div>
+                        </div>
+
+                        <!-- <div class="form-group">
+                            <label class="form-label">Crops/Commodities of Expertise</label>
+                            <input type="text" class="form-input" placeholder="rice, corn, vegetables, fruit trees, etc.">
+                            <div class="form-help">Specific crops or agricultural commodities you have experience with</div>
+                        </div> -->
+
+                        <!-- <div class="form-group">
+                            <label class="form-label">Research Methods & Techniques</label>
+                            <div style="max-height: 120px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 1rem;">
+                                <div class="grid grid-cols-3" style="gap: 0.5rem;">
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="field-trials">
+                                        <label for="field-trials" class="form-label">Field Trials</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="greenhouse">
+                                        <label for="greenhouse" class="form-label">Greenhouse Studies</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="molecular">
+                                        <label for="molecular" class="form-label">Molecular Techniques</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="statistical">
+                                        <label for="statistical" class="form-label">Statistical Analysis</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="microscopy">
+                                        <label for="microscopy" class="form-label">Microscopy</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="biochemical">
+                                        <label for="biochemical" class="form-label">Biochemical Assays</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="modeling">
+                                        <label for="modeling" class="form-label">Disease Modeling</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="surveys">
+                                        <label for="surveys" class="form-label">Field Surveys</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="genomics">
+                                        <label for="genomics" class="form-label">Genomics</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                        <button type="button" class="btn btn-primary">Update Expertise</button>
+                    </div>
+
+                    <!-- Professional Credentials -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Professional Credentials & Publications</h2>
+                                <p class="card-subtitle">Verify your expertise and research background</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">ORCID ID</label>
+                                <input type="text" class="form-input" placeholder="0000-0000-0000-0000">
+                                <div class="form-help">Helps verify your publication record</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Google Scholar Profile</label>
+                                <input type="url" class="form-input" placeholder="https://scholar.google.com/citations?user=...">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2">
+                            <!-- <div class="form-group">
+                                <label class="form-label">Approximate Number of Publications</label>
+                                <select class="form-select">
+                                    <option value="">Select Range</option>
+                                    <option>1-5 publications</option>
+                                    <option>6-15 publications</option>
+                                    <option>16-30 publications</option>
+                                    <option>31-50 publications</option>
+                                    <option>50+ publications</option>
+                                </select>
+                            </div> -->
+                            <div class="form-group">
+                                <label class="form-label">H-Index (if known)</label>
+                                <input type="number" class="form-input" placeholder="Optional">
+                            </div>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label class="form-label">Notable Recent Publications (Optional)</label>
+                            <textarea class="form-input" rows="3" placeholder="List 2-3 recent relevant publications that demonstrate your expertise"></textarea>
+                        </div> -->
+                        <button type="button" class="btn btn-primary">Update Credentials</button>
+                    </div>
+
+                    <!-- Review Experience & Preferences -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Review Preferences</h2>
+                                <p class="card-subtitle">Help us understand your reviewing background and preferences</p>
+                            </div>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label class="form-label">Previous Peer Review Experience</label>
+                            <select class="form-select">
+                                <option value="">Select Experience Level</option>
+                                <option>No prior experience (willing to learn)</option>
+                                <option>1-5 reviews completed</option>
+                                <option>6-15 reviews completed</option>
+                                <option>16-30 reviews completed</option>
+                                <option>30+ reviews completed</option>
+                                <option>Experienced reviewer (multiple journals)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Journals Where You've Reviewed (Optional)</label>
+                            <input type="text" class="form-input" placeholder="Journal names, separated by commas">
+                        </div> -->
+                        <div class="form-group">
+                            <label class="form-label">Preferred Review Frequency</label>
+                            <div class="grid grid-cols-3" style="gap: 1rem;">
+                                <div class="availability-card" onclick="selectFrequency(this, 'light')">
+                                    <div class="font-medium mb-2">Light Load</div>
+                                    <div class="text-sm text-secondary">1-2 reviews per quarter</div>
+                                    <div class="text-xs text-muted mt-1">Perfect for busy schedules</div>
+                                </div>
+                                <div class="availability-card selected" onclick="selectFrequency(this, 'moderate')">
+                                    <div class="font-medium mb-2">Moderate Load</div>
+                                    <div class="text-sm text-secondary">3-5 reviews per quarter</div>
+                                    <div class="text-xs text-muted mt-1">Balanced contribution</div>
+                                </div>
+                                <div class="availability-card" onclick="selectFrequency(this, 'heavy')">
+                                    <div class="font-medium mb-2">Heavy Load</div>
+                                    <div class="text-sm text-secondary">6+ reviews per quarter</div>
+                                    <div class="text-xs text-muted mt-1">High involvement in peer review</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Review Timeline Preferences</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="extended-deadlines">
+                                <label for="extended-deadlines" class="form-label">I prefer extended deadlines (4-5 weeks instead of 3 weeks)</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="reminder-emails">
+                                <label for="reminder-emails" class="form-label">Send me reminder emails about upcoming deadlines</label>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary">Update Preferences</button>
+                    </div>
+
+                    <!-- Availability & Workload -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">📅 Availability & Workload Management</h2>
+                                <p class="card-subtitle">Help the AI system respect your schedule and capacity</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <strong>🎯 Smart Workload Management:</strong> Our AI considers your current review load and availability when making reviewer recommendations.
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Current Availability Status</label>
+                            <div class="grid grid-cols-3" style="gap: 1rem;">
+                                <div class="availability-card selected" onclick="selectAvailability(this, 'available')">
+                                    <div class="user-avatar" style="margin: 0 auto 1rem; background: var(--accent-secondary);">✓</div>
+                                    <div class="font-medium text-center">Available</div>
+                                    <div class="text-xs text-center text-muted mt-1">Ready for new reviews</div>
+                                </div>
+                                <div class="availability-card" onclick="selectAvailability(this, 'limited')">
+                                    <div class="user-avatar" style="margin: 0 auto 1rem; background: var(--accent-warning);">⚠</div>
+                                    <div class="font-medium text-center">Limited</div>
+                                    <div class="text-xs text-center text-muted mt-1">Only urgent/priority reviews</div>
+                                </div>
+                                <div class="availability-card" onclick="selectAvailability(this, 'unavailable')">
+                                    <div class="user-avatar" style="margin: 0 auto 1rem; background: var(--accent-danger);">✕</div>
+                                    <div class="font-medium text-center">Unavailable</div>
+                                    <div class="text-xs text-center text-muted mt-1">No new reviews temporarily</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Sabbatical/Extended Leave Periods (Optional)</label>
+                            <div class="grid grid-cols-2">
+                                <div>
+                                    <label class="form-label text-xs">Start Date</label>
+                                    <input type="date" class="form-input">
+                                </div>
+                                <div>
+                                    <label class="form-label text-xs">End Date</label>
+                                    <input type="date" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-help">Set periods when you'll be unavailable for reviews</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Maximum Concurrent Reviews</label>
+                            <select class="form-select">
+                                <option>1 review at a time</option>
+                                <option selected>2 reviews at a time</option>
+                                <option>3 reviews at a time</option>
+                                <option>4 reviews at a time</option>
+                                <option>5+ reviews at a time</option>
+                            </select>
+                            <div class="form-help">AI will respect this limit when making recommendations</div>
+                        </div>
+                        <button type="button" class="btn btn-primary">Update Availability</button>
+                    </div>
+
+                    <!-- Conflict of Interest -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">⚖️ Conflict of Interest Management</h2>
+                                <p class="card-subtitle">Help us avoid potential conflicts automatically</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Current and Previous Institutional Affiliations</label>
+                            <textarea class="form-input" rows="3" placeholder="List institutions where you've worked in the last 5 years, separated by commas"></textarea>
+                            <div class="form-help">AI will avoid assigning manuscripts from these institutions</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Known Frequent Collaborators (Optional)</label>
+                            <textarea class="form-input" rows="2" placeholder="Names of researchers you frequently collaborate with"></textarea>
+                            <div class="form-help">Helps identify potential conflicts automatically</div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="auto-conflict">
+                                <label for="auto-conflict" class="form-label">Enable automatic conflict detection based on co-authorship history</label>
+                            </div>
+                            <div class="form-help">Uses your ORCID/publication data to identify potential conflicts</div>
+                        </div>
+                    </div> -->
+
+                    <!-- AI Training Preferences -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">🤖 AI Training & Improvement</h2>
+                                <p class="card-subtitle">Help our AI system learn and improve matching accuracy</p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>💡 Continuous Learning:</strong> The AI system learns from your review acceptances/rejections to improve future recommendations.
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="feedback-learning" checked>
+                                <label for="feedback-learning" class="form-label">Allow AI to learn from my review invitation responses</label>
+                            </div>
+                            <div class="form-help">When you accept/decline reviews, AI learns to make better matches</div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="performance-tracking" checked>
+                                <label for="performance-tracking" class="form-label">Track my review performance for quality metrics</label>
+                            </div>
+                            <div class="form-help">Helps identify high-quality reviewers and improve overall system quality</div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="anonymous-analytics">
+                                <label for="anonymous-analytics" class="form-label">Contribute anonymous data to improve AI matching algorithms</label>
+                            </div>
+                            <div class="form-help">Your data helps improve the system for all reviewers (fully anonymized)</div>
+                        </div>
+                    </div>
+
+                    <!-- Communication Preferences -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Communication Preferences</h2>
+                                <p class="card-subtitle">How you'd like to receive notifications and updates</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2">
+                            <div class="form-group">
+                                <label class="form-label">Notification Preferences</label>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="email-invitations" checked>
+                                    <label for="email-invitations" class="form-label">Email for new review invitations</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="email-reminders" checked>
+                                    <label for="email-reminders" class="form-label">Email reminders for deadlines</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="email-updates">
+                                    <label for="email-updates" class="form-label">System updates and announcements</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preferred Response Time</label>
+                                <select class="form-select">
+                                    <option>1-2 days to respond to invitations</option>
+                                    <option selected>3-5 days to respond to invitations</option>
+                                    <option>Up to 7 days to respond to invitations</option>
+                                </select>
+                                <div class="form-help mt-4">
+                                    <label class="form-label">Language Preference</label>
+                                    <select class="form-select">
+                                        <option>English</option>
+                                        <option>Filipino</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary">Update Preferences</button>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <!-- <div class="flex justify-between mt-4">
+                        <button type="button" class="btn btn-secondary">Save Draft</button>
+                        <div class="flex gap-4">
+                            <button type="button" class="btn btn-outline" onclick="previewProfile()">Preview Profile</button>
+                            <button type="button" class="btn btn-primary" onclick="completeExpertiseSetup()">Continue to AI Training</button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectFrequency(element, frequency) {
+            // Remove selected class from all frequency cards
+            document.querySelectorAll('.availability-card').forEach(card => {
+                if (card.querySelector('.font-medium').textContent.includes('Load')) {
+                    card.classList.remove('selected');
+                }
+            });
+            // Add selected class to clicked card
+            element.classList.add('selected');
+            console.log('Selected frequency:', frequency);
+        }
+
+        function selectAvailability(element, availability) {
+            // Remove selected class from all availability cards
+            document.querySelectorAll('.availability-card').forEach(card => {
+                if (card.querySelector('.user-avatar')) {
+                    card.classList.remove('selected');
+                }
+            });
+            // Add selected class to clicked card
+            element.classList.add('selected');
+            console.log('Selected availability:', availability);
+        }
+
+        function previewProfile() {
+            alert('Profile preview would show a summary of your expertise profile and how it appears to the AI matching system.');
+        }
+
+        function completeExpertiseSetup() {
+            // Validate required fields
+            const requiredFields = document.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = 'var(--accent-danger)';
+                    isValid = false;
+                } else {
+                    field.style.borderColor = 'var(--border-medium)';
+                }
+            });
+            
+            if (isValid) {
+                // Update progress
+                document.querySelector('.step.active').classList.remove('active');
+                document.querySelector('.step.active').classList.add('completed');
+                document.querySelectorAll('.step')[2].classList.add('active');
+                document.querySelector('.progress-fill').style.width = '60%';
+                
+                // Simulate moving to AI training phase
+                alert('Expertise setup completed! Moving to AI training phase where the system will calibrate your profile...');
+                
+                // In real app, would redirect to AI training phase
+                setTimeout(() => {
+                    // Simulate AI training completion
+                    document.querySelector('.step.active').classList.remove('active');
+                    document.querySelector('.step.active').classList.add('completed');
+                    document.querySelectorAll('.step')[3].classList.add('active');
+                    document.querySelector('.progress-fill').style.width = '100%';
+                    
+                    alert('AI training completed! Your reviewer profile is now active and you can start receiving review invitations.');
+                }, 3000);
+            } else {
+                alert('Please fill in all required fields marked with *');
+            }
+        }
+
+        // Auto-save functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-save form data periodically
+            setInterval(() => {
+                console.log('Auto-saving reviewer profile...');
+                // In real app, would save to backend
+            }, 30000);
+            
+            // Real-time validation
+            document.querySelectorAll('input[required], select[required]').forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (!this.value.trim()) {
+                        this.style.borderColor = 'var(--accent-danger)';
+                    } else {
+                        this.style.borderColor = 'var(--border-medium)';
+                    }
+                });
+            });
+
+            // Initialize expertise keywords
+            const keywordsInput = document.querySelector('input[value*="plant diseases"]');
+            if (keywordsInput) {
+                keywordsInput.addEventListener('input', function() {
+                    // Could add real-time keyword validation or suggestions here
+                    console.log('Keywords updated:', this.value);
+                });
+            }
+        });
+
+        // Simulate AI-powered suggestions
+        function showAISuggestions() {
+            const keywordsInput = document.querySelector('input[value*="plant diseases"]');
+            const suggestions = [
+                'pathogen identification',
+                'disease management',
+                'plant immunity',
+                'epidemiology',
+                'biocontrol agents'
+            ];
+            
+            // In real app, would show dynamic suggestions based on current keywords
+            console.log('AI suggested keywords:', suggestions);
+        }
+    </script>
+</body>
+</html>
+                                    

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Administrator Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --accent-purple: #8b5cf6;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--accent-secondary);
+        }
+
+        .manuscript-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .table th {
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .table td {
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3,
+            .grid-cols-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Administrator Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            System Overview
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            User Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11"/>
+                            </svg>
+                            System Configuration
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+                            </svg>
+                            Analytics & Reports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M13,7H11V11H13V7M13,15H11V17H13V15M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
+                            </svg>
+                            AI System Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z"/>
+                            </svg>
+                            Security & Audit
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">System Administration</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Admin User</div>
+                            <div class="user-role">System Administrator</div>
+                        </div>
+                        <div class="user-avatar">AU</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">System Overview</h1>
+                        <p class="content-subtitle">Monitor system health, manage users, and configure platform settings</p>
+                    </div>
+
+                    <!-- System Health Stats -->
+                    <div class="grid grid-cols-4 mb-4">
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-secondary);">99.8%</div>
+                            <div class="stat-label">System Uptime</div>
+                            <div class="stat-change positive">Last 30 days</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-primary);">1,247</div>
+                            <div class="stat-label">Active Users</div>
+                            <div class="stat-change positive">+23 this week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--accent-warning);">342</div>
+                            <div class="stat-label">Manuscripts in System</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--text-secondary);">2.1s</div>
+                            <div class="stat-label">Avg. Response Time</div>
+                            <div class="stat-change positive">Excellent</div>
+                        </div>
+                    </div>
+
+                    <!-- System Alerts -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">System Alerts & Notifications</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <strong>⚠️ Performance Alert:</strong> AI matching service response time increased by 15% in the last hour. Investigating...
+                            </div>
+                            <div class="alert alert-info">
+                                <strong>ℹ️ Maintenance Scheduled:</strong> Database optimization scheduled for Sunday 2AM-4AM UTC. Users will be notified.
+                            </div>
+                            <div class="alert alert-success">
+                                <strong>✅ Security Update:</strong> Authentication system updated successfully. Multi-factor authentication now supports additional apps.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Management Overview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">User Management Overview</h2>
+                            <button class="btn btn-primary">+ Add New User</button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>User Role</th>
+                                        <th>Active Users</th>
+                                        <th>Pending Approvals</th>
+                                        <th>Recent Activity</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Authors</td>
+                                        <td>856</td>
+                                        <td>12</td>
+                                        <td>342 submissions this month</td>
+                                        <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>External Reviewers</td>
+                                        <td>245</td>
+                                        <td>8</td>
+                                        <td>87% completion rate</td>
+                                        <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Journal Editors</td>
+                                        <td>15</td>
+                                        <td>0</td>
+                                        <td>2.1 days avg assessment time</td>
+                                        <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Section Editors</td>
+                                        <td>8</td>
+                                        <td>1</td>
+                                        <td>94% AI acceptance rate</td>
+                                        <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Editors-in-Chief</td>
+                                        <td>3</td>
+                                        <td>0</td>
+                                        <td>5 pending decisions</td>
+                                        <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- AI System Performance -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">🤖 AI Reviewer Matching System</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="stat-card">
+                                    <div class="stat-number" style="color: var(--accent-purple);">94.2%</div>
+                                    <div class="stat-label">Overall Accuracy</div>
+                                    <div class="stat-change positive">+1.2% this month</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number" style="color: var(--accent-primary);">87%</div>
+                                    <div class="stat-label">SE Acceptance Rate</div>
+                                    <div class="stat-change positive">Improving</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number" style="color: var(--accent-secondary);">1.3s</div>
+                                    <div class="stat-label">Avg. Match Time</div>
+                                    <div class="stat-change positive">Fast</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h4 class="font-semibold mb-2">AI Learning Performance</h4>
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm">Model Training Accuracy</span>
+                                        <span class="text-sm font-medium">96.7%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 96.7%; background: var(--accent-purple);"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm">Recommendation Relevance Score</span>
+                                        <span class="text-sm font-medium">4.6/5.0</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 92%; background: var(--accent-secondary);"></div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <button class="btn btn-primary btn-sm">Retrain Model</button>
+                                    <button class="btn btn-outline btn-sm">View Training Logs</button>
+                                    <button class="btn btn-secondary btn-sm">Export Performance Report</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Configuration & Maintenance -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">System Configuration</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Email Notifications</div>
+                                            <div class="text-sm text-secondary">SMTP server configuration</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Active</div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">File Storage</div>
+                                            <div class="text-sm text-secondary">Cloud storage integration</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Active</div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Multi-Factor Authentication</div>
+                                            <div class="text-sm text-secondary">Security enhancement</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Active</div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Review Deadlines</div>
+                                            <div class="text-sm text-secondary">Automated timeline management</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Active</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <button class="btn btn-outline btn-sm">Configure Settings</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="display: flex; flex-direction: column; align-items: stretch;">
+                            <div class="card-header">
+                                <h2 class="card-title">Security & Audit</h2>
+                            </div>
+                            <div class="card-body" style="display: flex; flex-direction: column; align-items: stretch; flex: 1;">
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Last Security Scan</div>
+                                            <div class="text-sm text-secondary">March 19, 2025 - No issues found</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Clean</div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Database Backup</div>
+                                            <div class="text-sm text-secondary">Daily automated backups</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Up to Date</div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Audit Logs</div>
+                                            <div class="text-sm text-secondary">Comprehensive activity tracking</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Active</div>
+                                    </div>
+                                    <!-- <div class="flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium">Data Privacy Compliance</div>
+                                            <div class="text-sm text-secondary">GDPR & institutional requirements</div>
+                                        </div>
+                                        <div class="manuscript-status status-approved">Compliant</div>
+                                    </div> -->
+                                </div>
+                                <div class="mt-4" style="flex: 1; display: flex; align-items: flex-end">
+                                    <button class="btn btn-outline btn-sm">Security Report</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent System Activity -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent System Activity</h2>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Event Type</th>
+                                        <th>User</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2025-03-20 14:30</td>
+                                        <td>User Registration</td>
+                                        <td>dr.newuser@university.edu</td>
+                                        <td>New external reviewer account created</td>
+                                        <td><span class="manuscript-status status-approved">Success</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-03-20 14:15</td>
+                                        <td>AI Model Update</td>
+                                        <td>System</td>
+                                        <td>Reviewer matching model retrained</td>
+                                        <td><span class="manuscript-status status-approved">Success</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-03-20 13:45</td>
+                                        <td>System Configuration</td>
+                                        <td>admin@pas.edu</td>
+                                        <td>Updated email notification templates</td>
+                                        <td><span class="manuscript-status status-approved">Success</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-03-20 12:30</td>
+                                        <td>Security Scan</td>
+                                        <td>System</td>
+                                        <td>Automated security vulnerability scan</td>
+                                        <td><span class="manuscript-status status-approved">Clean</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-03-20 11:00</td>
+                                        <td>Database Backup</td>
+                                        <td>System</td>
+                                        <td>Daily automated backup completed</td>
+                                        <td><span class="manuscript-status status-approved">Success</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for action buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Simulate loading state
+                    const originalText = this.textContent;
+                    this.textContent = 'Loading...';
+                    this.disabled = true;
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.disabled = false;
+                    }, 1500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

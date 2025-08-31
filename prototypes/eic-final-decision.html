@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Final Decision</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-success {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--accent-warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            resize: vertical;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .manuscript-info {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .manuscript-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .manuscript-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .review-summary {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: var(--bg-secondary);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-info {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .review-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .recommendation-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .rec-accept {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .rec-minor {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .rec-major {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .rec-reject {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .se-recommendation {
+            background: var(--accent-primary);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .se-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .decision-panel {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .decision-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .decision-option {
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .decision-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .decision-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .decision-icon {
+            width: 2rem;
+            height: 2rem;
+            margin: 0 auto 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .decision-option.selected .decision-icon {
+            color: var(--accent-primary);
+        }
+
+        .decision-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .decision-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .file-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 0.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            transition: all 0.2s ease;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-link:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+        }
+
+        .timeline {
+            margin: 1rem 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .submission-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .decision-options {
+                grid-template-columns: 1fr;
+            }
+
+            .submission-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Editor-in-Chief Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11M11,9H13V7H11"/>
+                            </svg>
+                            Pending Decisions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+                            </svg>
+                            Journal Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2C13.1,2 14,2.9 14,4C14,5.1 13.1,6 12,6C10.9,6 10,5.1 10,4C10,2.9 10.9,2 12,2M21,9V7L15,1H5C3.89,1 3,1.89 3,3V21A2,2 0 0,0 5,23H19A2,2 0 0,0 21,21V9M19,9H14V4H5V19H19V9Z"/>
+                            </svg>
+                            Editorial Board
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Final Decision - MS-2025-0315-001</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Robert Thompson</div>
+                            <div class="user-role">Editor-in-Chief</div>
+                        </div>
+                        <div class="user-avatar">RT</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Final Editorial Decision</h1>
+                        <p class="content-subtitle">Review all assessments and make the final publication decision</p>
+                    </div>
+
+                    <!-- Manuscript Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Manuscript Information</h2>
+                                <p class="card-subtitle">Review manuscript details and submission timeline</p>
+                            </div>
+                        </div>
+
+                        <div class="manuscript-info">
+                            <div class="manuscript-title">Sustainable Pest Management in Rice Production Through Integrated Biocontrol Strategies</div>
+                            <div class="manuscript-meta"><strong>Manuscript ID:</strong> MS-2025-0315-001</div>
+                            <div class="manuscript-meta"><strong>Authors:</strong> Dr. Juan Rivera (Corresponding), Dr. Sofia Santos, Dr. Chen Wei</div>
+                            <div class="manuscript-meta"><strong>Research Area:</strong> Plant Protection</div>
+                            <div class="manuscript-meta"><strong>Submitted:</strong> March 15, 2025 • <strong>Days in System:</strong> 28 days</div>
+                            <div class="manuscript-meta"><strong>Current Status:</strong> Awaiting EIC Final Decision</div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="form-label">Manuscript Files:</div>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                Original_Manuscript.docx
+                            </a>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                Revised_Manuscript.docx
+                            </a>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z"/>
+                                </svg>
+                                Figure1_FieldTrials.png
+                            </a>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z"/>
+                                </svg>
+                                Figure2_Results.png
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Section Editor Recommendation -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Section Editor Recommendation</h2>
+                        </div>
+
+                        <div class="se-recommendation">
+                            <div class="se-title">Dr. Chen Wei - Plant Protection Section Editor</div>
+                            <div class="text-sm" style="opacity: 0.9;">Recommendation Date: April 10, 2025</div>
+                            <div class="mt-4">
+                                <div class="recommendation-badge rec-minor" style="background: rgba(255,255,255,0.2); color: white; font-size: 0.875rem;">
+                                    ✓ Accept with Minor Revisions
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="form-label">SE Summary & Justification:</div>
+                            <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 8px; font-size: 0.875rem; line-height: 1.6;">
+                                This manuscript presents valuable research on integrated biocontrol strategies for sustainable pest management in rice production. All three external reviewers have completed their assessments, and there is consensus on the manuscript's scientific merit and practical significance.
+                                <br><br>
+                                <strong>Strengths:</strong> Well-designed field trials, comprehensive statistical analysis, clear practical applications, and significant contribution to sustainable agriculture practices.
+                                <br><br>
+                                <strong>Minor Issues to Address:</strong> Reviewer 2 noted some statistical clarifications needed in Table 3, and Reviewer 3 suggested minor improvements to the discussion section regarding economic implications.
+                                <br><br>
+                                The authors have been responsive to previous feedback, and these remaining issues are minor and easily addressable. I recommend acceptance with minor revisions.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review Summary -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">External Review Summary</h2>
+                            <span class="text-sm text-secondary">3 reviews completed</span>
+                        </div>
+
+                        <div class="review-summary">
+                            <div class="review-header">
+                                <div class="reviewer-info">Reviewer 1 - Dr. Maria Santos</div>
+                                <div class="recommendation-badge rec-accept">Accept</div>
+                            </div>
+                            <div class="review-date">Completed: April 5, 2025</div>
+                            <div class="text-sm" style="margin-top: 0.5rem;">
+                                "Excellent research with strong methodology and clear practical applications. The biocontrol approach is innovative and well-validated through comprehensive field trials."
+                            </div>
+                        </div>
+
+                        <div class="review-summary">
+                            <div class="review-header">
+                                <div class="reviewer-info">Reviewer 2 - Dr. Priya Sharma</div>
+                                <div class="recommendation-badge rec-minor">Minor Revisions</div>
+                            </div>
+                            <div class="review-date">Completed: April 8, 2025</div>
+                            <div class="text-sm" style="margin-top: 0.5rem;">
+                                "Solid research with significant contributions. Minor statistical clarifications needed in Table 3. The economic analysis could be strengthened with additional cost-benefit details."
+                            </div>
+                        </div>
+
+                        <div class="review-summary">
+                            <div class="review-header">
+                                <div class="reviewer-info">Reviewer 3 - Dr. Ahmed Hassan</div>
+                                <div class="recommendation-badge rec-minor">Minor Revisions</div>
+                            </div>
+                            <div class="review-date">Completed: April 7, 2025</div>
+                            <div class="text-sm" style="margin-top: 0.5rem;">
+                                "Well-executed study with important implications for sustainable agriculture. The discussion section could benefit from expanded coverage of implementation challenges and economic considerations."
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button class="btn btn-outline" onclick="viewFullReviews()">📄 View Complete Review</button>
+                        </div>
+                    </div>
+
+                    <!-- Processing Timeline -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Processing Timeline</h2>
+                        </div>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-icon">1</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Manuscript Submitted</div>
+                                    <div class="timeline-desc">Initial submission by Dr. Juan Rivera</div>
+                                    <div class="timeline-date">March 15, 2025</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">3</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Section Editor Assignment</div>
+                                    <div class="timeline-desc">Assigned to Plant Protection section - Dr. Chen Wei</div>
+                                    <div class="timeline-date">March 20, 2025 (5 days)</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">4</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Reviewer Assignment</div>
+                                    <div class="timeline-desc">3 external reviewers assigned via AI-assisted matching</div>
+                                    <div class="timeline-date">March 22, 2025 (7 days)</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">5</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">External Review Completed</div>
+                                    <div class="timeline-desc">All 3 reviews submitted - consensus for minor revisions</div>
+                                    <div class="timeline-date">April 8, 2025 (24 days)</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">6</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">SE Recommendation</div>
+                                    <div class="timeline-desc">Section Editor recommends acceptance with minor revisions</div>
+                                    <div class="timeline-date">April 10, 2025 (26 days)</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon" style="background: var(--accent-warning);">7</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">Final Decision Pending</div>
+                                    <div class="timeline-desc">Awaiting Editor-in-Chief decision</div>
+                                    <div class="timeline-date">April 12, 2025 (28 days) - Current</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final Decision Panel -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Final Editorial Decision</h2>
+                            <span class="text-sm text-secondary">Select your final decision for this manuscript</span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>Decision Authority:</strong> As Editor-in-Chief, your decision is final and will determine the manuscript's publication status. This decision will be communicated to all stakeholders.
+                        </div>
+
+                        <div class="decision-panel">
+                            <div class="form-label font-semibold">Choose Final Decision:</div>
+                            
+                            <div class="decision-options">
+                                <div class="decision-option" data-decision="accept" onclick="selectDecision('accept')">
+                                    <svg class="decision-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M9,20.42L2.79,14.21L5.62,11.38L9,14.77L18.88,4.88L21.71,7.71L9,20.42Z"/>
+                                    </svg>
+                                    <div class="decision-title">Accept SE Recommendation</div>
+                                    <div class="decision-desc">Accept with minor revisions as recommended</div>
+                                </div>
+
+                                <div class="decision-option" data-decision="accept-as-is" onclick="selectDecision('accept-as-is')">
+                                    <svg class="decision-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/>
+                                    </svg>
+                                    <div class="decision-title">Accept As-Is</div>
+                                    <div class="decision-desc">Accept for publication without revisions</div>
+                                </div>
+
+                                <div class="decision-option" data-decision="major-revision" onclick="selectDecision('major-revision')">
+                                    <svg class="decision-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z"/>
+                                    </svg>
+                                    <div class="decision-title">Require Major Revisions</div>
+                                    <div class="decision-desc">Override SE recommendation - major changes needed</div>
+                                </div>
+
+                                <div class="decision-option" data-decision="additional-review" onclick="selectDecision('additional-review')">
+                                    <svg class="decision-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M13,7H11V11H13V7M13,15H11V17H13V15Z"/>
+                                    </svg>
+                                    <div class="decision-title">Request Additional Review</div>
+                                    <div class="decision-desc">Assign additional external reviewer</div>
+                                </div>
+
+                                <div class="decision-option" data-decision="reject" onclick="selectDecision('reject')">
+                                    <svg class="decision-icon" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                    </svg>
+                                    <div class="decision-title">Reject Manuscript</div>
+                                    <div class="decision-desc">Decline publication - not suitable for journal</div>
+                                </div>
+                            </div>
+
+                            <div id="decision-details" style="display: none;">
+                                <div class="form-group">
+                                    <label class="form-label">Decision Rationale</label>
+                                    <textarea class="form-input" rows="4" id="decision-rationale" placeholder="Provide detailed justification for your decision..."></textarea>
+                                    <div class="form-help">This rationale will be included in the decision letter to authors</div>
+                                </div>
+
+                                <div class="form-group" id="revision-timeline" style="display: none;">
+                                    <label class="form-label">Revision Timeline</label>
+                                    <select class="form-select" id="revision-deadline">
+                                        <option value="">Select revision deadline...</option>
+                                        <option value="2-weeks">2 weeks</option>
+                                        <option value="4-weeks">4 weeks (recommended for minor revisions)</option>
+                                        <option value="8-weeks">8 weeks (for major revisions)</option>
+                                        <option value="12-weeks">12 weeks (extensive revisions)</option>
+                                    </select>
+                                    <div class="form-help">Authors will be given this timeframe to submit revisions</div>
+                                </div>
+
+                                <div class="form-group" id="additional-reviewer" style="display: none;">
+                                    <label class="form-label">Additional Reviewer Expertise Required</label>
+                                    <input type="text" class="form-input" placeholder="Specify the expertise area needed for additional review...">
+                                    <div class="form-help">This will help the SE identify appropriate additional reviewers</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Special Instructions (Optional)</label>
+                                    <textarea class="form-input" rows="3" placeholder="Any special instructions for authors, section editor, or administrative staff..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Decision Impact -->
+                    <div class="card" id="decision-impact" style="display: none;">
+                        <div class="card-header">
+                            <h2 class="card-title">Decision Impact</h2>
+                        </div>
+                        <div id="impact-content">
+                            <!-- Dynamic content based on decision -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Decision -->
+                    <div class="decision-panel">
+                        <div class="alert alert-warning">
+                            <strong>⚠️ Final Decision Confirmation:</strong> Once submitted, this decision cannot be changed and will immediately trigger automated notifications to all stakeholders.
+                        </div>
+
+                        <div class="submission-buttons">
+                            <button type="button" class="btn btn-secondary" onclick="saveDraft()">💾 Save as Draft</button>
+                            <button type="button" class="btn btn-outline" onclick="previewDecisionLetter()">👁️ Preview Decision Letter</button>
+                            <button type="button" class="btn btn-primary" id="submit-decision" onclick="submitDecision()" disabled>
+                                📤 Submit Final Decision
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDecision = null;
+        let decisionData = {};
+
+        // Decision selection
+        function selectDecision(decision) {
+            selectedDecision = decision;
+            
+            // Update UI
+            document.querySelectorAll('.decision-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-decision="${decision}"]`).classList.add('selected');
+            
+            // Show decision details
+            document.getElementById('decision-details').style.display = 'block';
+            
+            // Show/hide specific fields based on decision
+            const revisionTimeline = document.getElementById('revision-timeline');
+            const additionalReviewer = document.getElementById('additional-reviewer');
+            
+            revisionTimeline.style.display = 'none';
+            additionalReviewer.style.display = 'none';
+            
+            if (decision === 'accept' || decision === 'major-revision') {
+                revisionTimeline.style.display = 'block';
+            }
+            
+            if (decision === 'additional-review') {
+                additionalReviewer.style.display = 'block';
+            }
+            
+            // Update decision impact
+            updateDecisionImpact(decision);
+            
+            // Enable submit button
+            validateDecision();
+        }
+
+        // Update decision impact information
+        function updateDecisionImpact(decision) {
+            const impactCard = document.getElementById('decision-impact');
+            const impactContent = document.getElementById('impact-content');
+            
+            const impacts = {
+                'accept': {
+                    title: '✅ Accept with Minor Revisions',
+                    content: `
+                        <div class="alert alert-success">
+                            <strong>Next Steps:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Authors will receive decision letter with reviewer comments</li>
+                                <li>Revision deadline will be set based on your timeline selection</li>
+                                <li>Revised manuscript will return to Section Editor for final approval</li>
+                                <li>Publication process will begin upon satisfactory revision</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'accept-as-is': {
+                    title: '🎉 Accept As-Is',
+                    content: `
+                        <div class="alert alert-success">
+                            <strong>Next Steps:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Authors will receive immediate acceptance notification</li>
+                                <li>Manuscript will proceed directly to production</li>
+                                <li>Copyediting and typesetting will begin within 5 business days</li>
+                                <li>Expected publication: 4-6 weeks</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'major-revision': {
+                    title: '🔄 Require Major Revisions',
+                    content: `
+                        <div class="alert alert-warning">
+                            <strong>Override Notice:</strong> This decision overrides the Section Editor's recommendation.
+                            <br><br>
+                            <strong>Next Steps:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Authors will receive detailed revision requirements</li>
+                                <li>Extended revision timeline will be provided</li>
+                                <li>Revised manuscript may require additional review</li>
+                                <li>Section Editor will be notified of decision override</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'additional-review': {
+                    title: '🔍 Request Additional Review',
+                    content: `
+                        <div class="alert alert-info">
+                            <strong>Next Steps:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Section Editor will identify additional expert reviewer</li>
+                                <li>Additional review period: 3-4 weeks</li>
+                                <li>Final decision will be made after additional review</li>
+                                <li>Authors will be notified of extended timeline</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                'reject': {
+                    title: '❌ Reject Manuscript',
+                    content: `
+                        <div class="alert alert-warning">
+                            <strong>Final Rejection Notice:</strong> This decision is final and cannot be appealed.
+                            <br><br>
+                            <strong>Next Steps:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Authors will receive detailed rejection letter</li>
+                                <li>Reviewer comments will be provided for improvement</li>
+                                <li>Manuscript status will be closed</li>
+                                <li>No resubmission option for this manuscript</li>
+                            </ul>
+                        </div>
+                    `
+                }
+            };
+            
+            if (impacts[decision]) {
+                impactContent.innerHTML = `
+                    <h3 class="font-semibold mb-2">${impacts[decision].title}</h3>
+                    ${impacts[decision].content}
+                `;
+                impactCard.style.display = 'block';
+            }
+        }
+
+        // Validate decision form
+        function validateDecision() {
+            const submitBtn = document.getElementById('submit-decision');
+            const rationale = document.getElementById('decision-rationale').value.trim();
+            
+            if (selectedDecision && rationale.length > 10) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Add event listeners
+        document.getElementById('decision-rationale').addEventListener('input', validateDecision);
+
+        // Save draft
+        function saveDraft() {
+            // Simulate saving draft
+            showNotification('Decision draft saved successfully!', 'success');
+        }
+
+        // Preview decision letter
+        function previewDecisionLetter() {
+            if (!selectedDecision) {
+                alert('Please select a decision first.');
+                return;
+            }
+            
+            // In real implementation, this would open a modal or new window
+            showNotification('Decision letter preview would open in a new window.', 'info');
+        }
+
+        // Submit final decision
+        function submitDecision() {
+            if (!selectedDecision) {
+                alert('Please select a decision first.');
+                return;
+            }
+            
+            const rationale = document.getElementById('decision-rationale').value.trim();
+            if (!rationale) {
+                alert('Please provide a decision rationale.');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to submit this final decision? This action cannot be undone.\n\nDecision: ${selectedDecision.replace('-', ' ').toUpperCase()}`)) {
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submit-decision');
+            submitBtn.textContent = 'Submitting Decision...';
+            submitBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                showNotification('Final decision submitted successfully! All stakeholders have been notified.', 'success');
+                
+                // Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = '#dashboard';
+                }, 2000);
+            }, 2000);
+        }
+
+        // View full reviews
+        function viewFullReviews() {
+            // In real implementation, this would open detailed review package
+            showNotification('Complete review package would open in a new window.', 'info');
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type}`;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.style.maxWidth = '400px';
+            notification.innerHTML = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any initialization code here
+        });
+    </script>
+</body>
+</html>

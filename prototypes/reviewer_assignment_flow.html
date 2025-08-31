@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Reviewer Assignment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --accent-purple: #8b5cf6;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-success {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .timeline-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .timeline-step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .timeline-step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .manuscript-info {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .manuscript-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .manuscript-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .reviewer-card {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: var(--card-bg);
+            transition: all 0.2s ease;
+        }
+
+        .reviewer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .reviewer-card.ai-recommended {
+            border: 2px solid var(--accent-purple);
+            background: linear-gradient(135deg, #f8f7ff 0%, #ffffff 100%);
+        }
+
+        .reviewer-card.selected {
+            border: 2px solid var(--accent-secondary);
+            background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+        }
+
+        .reviewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-info {
+            flex: 1;
+        }
+
+        .reviewer-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .reviewer-institution {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reviewer-expertise {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .reviewer-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .match-score {
+            display: inline-block;
+            background: var(--accent-purple);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: var(--accent-purple);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .performance-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .availability-status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .limited {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .selected-reviewers {
+            background: var(--accent-secondary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-count {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .selected-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .selected-reviewer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .remove-reviewer {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: white;
+        }
+
+        .pagination-controls {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin: 1.5rem 0;
+            gap: 1rem;
+        }
+
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .page-btn {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            min-width: 2.5rem;
+            text-align: center;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+        }
+
+        .page-btn.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .timeline-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .timeline-step {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .search-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .pagination-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Section Editor Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            Assigned Manuscripts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M13,7H11V11H13V7M13,15H11V17H13V15Z"/>
+                            </svg>
+                            Reviewer Assignment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2C13.1,2 14,2.9 14,4C14,5.1 13.1,6 12,6C10.9,6 10,5.1 10,4C10,2.9 10.9,2 12,2M21,9V7L15,1H5C3.89,1 3,1.89 3,3V21A2,2 0 0,0 5,23H19A2,2 0 0,0 21,21V9M19,9H14V4H5V19H19V9Z"/>
+                            </svg>
+                            Active Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,5V9H21V5M9,19H21V15H9M9,14H21V10H9M4,9H8L6,7M4,19H8L6,17M4,14H8L6,12"/>
+                            </svg>
+                            Final Recommendations
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Reviewer Assignment - MS-2025-0318-012</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Chen Wei</div>
+                            <div class="user-role">Plant Pathology Section Editor</div>
+                        </div>
+                        <div class="user-avatar">CW</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">AI-Powered Reviewer Assignment</h1>
+                        <p class="content-subtitle">Select 2 reviewers using AI recommendations and database search</p>
+                    </div>
+
+                    <!-- Current Timeline -->
+                    <div class="timeline-container">
+                        <div class="timeline-step completed">
+                            ✓ Journal Editor Approved
+                        </div>
+                        <div class="timeline-step completed">
+                            ✓ Section Editor Evaluated
+                        </div>
+                        <div class="timeline-step active">
+                            👥 Reviewer Assignment
+                        </div>
+                        <div class="timeline-step">
+                            📋 External Review
+                        </div>
+                    </div>
+
+                    <!-- Manuscript Information -->
+                    <div class="card">
+                        <div class="manuscript-info">
+                            <div class="manuscript-title">Novel Biocontrol Agents for Late Blight Management in Potato Production</div>
+                            <div class="manuscript-meta">MS-2025-0318-012 • Research Area: Plant Pathology • Type: Original Research</div>
+                            <div class="manuscript-meta">Authors: Dr. Sarah Johnson (UC Davis), Dr. Roberto Silva (International Potato Center), Dr. Maria Santos (UPLB)</div>
+                            <div class="manuscript-meta">Keywords: late blight, biocontrol, Phytophthora infestans, sustainable agriculture, potato disease management</div>
+                            <div class="manuscript-meta">Required Expertise: biocontrol mechanisms, field trial design, Phytophthora pathology, sustainable pest management</div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Reviewers Panel -->
+                    <div class="selected-reviewers" id="selected-panel" style="display: none;">
+                        <div class="selected-count">Selected Reviewers: <span id="reviewer-count">0</span>/2</div>
+                        <div class="selected-list" id="selected-list">
+                            <!-- Selected reviewers will appear here -->
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendations -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Top AI Recommendations</h2>
+                                <p class="card-subtitle">AI-matched reviewers based on expertise and performance (95% confidence)</p>
+                            </div>
+                            <div class="ai-badge">AI Powered</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>AI Analysis:</strong> Based on manuscript keywords and Section Editor requirements, here are the top 5 reviewer matches.
+                        </div>
+
+                        <div id="ai-recommendations">
+                            <!-- AI recommendations will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- All Reviewers Database -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">All Reviewers Database</h2>
+                                <p class="card-subtitle">Browse and search all available reviewers</p>
+                            </div>
+                        </div>
+
+                        <!-- Search Filters -->
+                        <div class="search-filters">
+                            <div class="form-group">
+                                <label class="form-label">Search by Name or Expertise</label>
+                                <input type="text" class="form-input" id="search-input" placeholder="e.g., biocontrol, late blight, reviewer name...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Research Area</label>
+                                <select class="form-select" id="area-filter">
+                                    <option value="">All Areas</option>
+                                    <option value="plant-pathology">Plant Pathology</option>
+                                    <option value="crop-protection">Crop Protection</option>
+                                    <option value="soil-science">Soil Science</option>
+                                    <option value="entomology">Entomology</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Availability</label>
+                                <select class="form-select" id="availability-filter">
+                                    <option value="">All</option>
+                                    <option value="available">Available</option>
+                                    <option value="limited">Limited</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div class="pagination-controls">
+                            <div class="pagination-info">
+                                Showing <span id="page-info">1-10</span> of <span id="total-count">247</span> reviewers
+                            </div>
+                            <div class="pagination-buttons">
+                                <button class="page-btn" id="prev-btn" onclick="previousPage()" disabled>← Previous</button>
+                                <div id="page-numbers">
+                                    <!-- Page numbers will be populated here -->
+                                </div>
+                                <button class="page-btn" id="next-btn" onclick="nextPage()">Next →</button>
+                            </div>
+                        </div>
+
+                        <!-- Reviewer List -->
+                        <div id="all-reviewers">
+                            <!-- All reviewers will be populated here -->
+                        </div>
+
+                        <!-- Bottom Pagination -->
+                        <div class="pagination-controls">
+                            <div class="pagination-info">
+                                Showing <span id="page-info-bottom">1-10</span> of <span id="total-count-bottom">247</span> reviewers
+                            </div>
+                            <div class="pagination-buttons">
+                                <button class="page-btn" id="prev-btn-bottom" onclick="previousPage()" disabled>← Previous</button>
+                                <div id="page-numbers-bottom">
+                                    <!-- Page numbers will be populated here -->
+                                </div>
+                                <button class="page-btn" id="next-btn-bottom" onclick="nextPage()">Next →</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assignment Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Send Reviewer Invitations</h2>
+                        </div>
+                        
+                        <div class="alert alert-warning" id="assignment-status">
+                            <strong>Selection Required:</strong> Please select exactly 2 reviewers to proceed with invitations.
+                        </div>
+
+                        <div class="flex gap-4 mt-4">
+                            <button class="btn btn-secondary" onclick="saveDraft()">Save Selection</button>
+                            <button class="btn btn-success" onclick="sendInvitations()" id="send-btn" disabled>
+                                Send Reviewer Invitations
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedReviewers = [];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let allReviewers = [];
+        let filteredReviewers = [];
+        let aiRecommendations = [];
+
+        // Sample reviewer data
+        const reviewerDatabase = [
+            {
+                id: 'sarah-chen',
+                name: 'Dr. Sarah Chen',
+                institution: 'Cornell University, Plant Pathology Department',
+                expertise: 'Late blight pathology, biocontrol agents, field epidemiology, sustainable disease management',
+                responseTime: 2.1,
+                completionRate: 97,
+                qualityScore: 4.8,
+                availability: 'available',
+                researchArea: 'plant-pathology',
+                recentPapers: 8,
+                hIndex: 42,
+                isAI: true,
+                matchScore: 98
+            },
+            {
+                id: 'james-miller',
+                name: 'Dr. James Miller',
+                institution: 'University of Wisconsin-Madison, Plant Pathology',
+                expertise: 'Biocontrol mechanisms, microbial ecology, plant disease resistance, potato pathology',
+                responseTime: 3.2,
+                completionRate: 94,
+                qualityScore: 4.6,
+                availability: 'available',
+                researchArea: 'plant-pathology',
+                recentPapers: 12,
+                hIndex: 38,
+                isAI: true,
+                matchScore: 96
+            },
+            {
+                id: 'lisa-rodriguez',
+                name: 'Dr. Lisa Rodriguez',
+                institution: 'International Potato Center (CIP), Peru',
+                expertise: 'Integrated pest management, field trials, sustainable agriculture, tropical pathology',
+                responseTime: 4.1,
+                completionRate: 89,
+                qualityScore: 4.4,
+                availability: 'limited',
+                researchArea: 'plant-pathology',
+                recentPapers: 6,
+                hIndex: 29,
+                isAI: true,
+                matchScore: 94
+            },
+            {
+                id: 'emily-watson',
+                name: 'Dr. Emily Watson',
+                institution: 'John Innes Centre, UK',
+                expertise: 'Plant-microbe interactions, disease resistance, molecular plant pathology',
+                responseTime: 2.5,
+                completionRate: 96,
+                qualityScore: 4.7,
+                availability: 'available',
+                researchArea: 'plant-pathology',
+                recentPapers: 9,
+                hIndex: 45,
+                isAI: true,
+                matchScore: 92
+            },
+            {
+                id: 'carlos-mendez',
+                name: 'Dr. Carlos Mendez',
+                institution: 'CIMMYT, Mexico',
+                expertise: 'Crop protection, sustainable agriculture, field research, Latin American agriculture',
+                responseTime: 3.8,
+                completionRate: 88,
+                qualityScore: 4.1,
+                availability: 'available',
+                researchArea: 'crop-protection',
+                recentPapers: 6,
+                hIndex: 33,
+                isAI: true,
+                matchScore: 88
+            }
+        ];
+
+        // Generate additional reviewers
+        function generateAdditionalReviewers() {
+            const names = [
+                'Dr. Michael Thompson', 'Dr. Anna Kowalski', 'Dr. Raj Patel', 'Dr. Zhang Wei',
+                'Dr. Sophie Martin', 'Dr. Antonio Garcia', 'Dr. Yuki Tanaka', 'Dr. Hans Mueller',
+                'Dr. Isabella Costa', 'Dr. Kumar Singh', 'Dr. Emma Johnson', 'Dr. Pierre Dubois',
+                'Dr. Ana Rodriguez', 'Dr. Mark Wilson', 'Dr. Fatima Al-Rashid', 'Dr. Lars Andersen'
+            ];
+
+            const institutions = [
+                'UC Davis', 'University of Cambridge', 'Agricultural University of Warsaw',
+                'Indian Agricultural Research Institute', 'University of São Paulo', 'University of Melbourne',
+                'Wageningen University', 'Tokyo University', 'Technical University of Munich',
+                'University of British Columbia', 'China Agricultural University', 'University of Queensland'
+            ];
+
+            const expertiseAreas = [
+                'plant pathology, disease resistance', 'soil microbiology, sustainable agriculture',
+                'crop protection, integrated pest management', 'plant breeding, genetics',
+                'agricultural biotechnology, molecular biology', 'entomology, biological control',
+                'plant physiology, stress tolerance', 'agricultural engineering, precision farming'
+            ];
+
+            const additionalReviewers = [];
+            for (let i = 0; i < 242; i++) {
+                const reviewer = {
+                    id: `reviewer-${i + 6}`,
+                    name: names[Math.floor(Math.random() * names.length)] + ` ${i + 1}`,
+                    institution: institutions[Math.floor(Math.random() * institutions.length)],
+                    expertise: expertiseAreas[Math.floor(Math.random() * expertiseAreas.length)],
+                    responseTime: Math.round((Math.random() * 4 + 1) * 10) / 10,
+                    completionRate: Math.round(Math.random() * 20 + 80),
+                    qualityScore: Math.round((Math.random() * 1.5 + 3.5) * 10) / 10,
+                    availability: Math.random() > 0.8 ? 'limited' : 'available',
+                    researchArea: ['plant-pathology', 'crop-protection', 'soil-science', 'entomology'][Math.floor(Math.random() * 4)],
+                    recentPapers: Math.floor(Math.random() * 10 + 2),
+                    hIndex: Math.floor(Math.random() * 40 + 15),
+                    isAI: false,
+                    matchScore: null
+                };
+                additionalReviewers.push(reviewer);
+            }
+            return additionalReviewers;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data
+            allReviewers = [...reviewerDatabase, ...generateAdditionalReviewers()];
+            filteredReviewers = [...allReviewers];
+            aiRecommendations = reviewerDatabase.filter(r => r.isAI);
+
+            // Render initial content
+            renderAIRecommendations();
+            renderReviewerList();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('search-input').addEventListener('input', filterReviewers);
+            document.getElementById('area-filter').addEventListener('change', filterReviewers);
+            document.getElementById('availability-filter').addEventListener('change', filterReviewers);
+        }
+
+        function renderAIRecommendations() {
+            const container = document.getElementById('ai-recommendations');
+            container.innerHTML = '';
+
+            aiRecommendations.forEach(reviewer => {
+                const card = createReviewerCard(reviewer, true);
+                container.appendChild(card);
+            });
+        }
+
+        function renderReviewerList() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredReviewers.length);
+            const pageReviewers = filteredReviewers.slice(startIndex, endIndex);
+
+            const container = document.getElementById('all-reviewers');
+            container.innerHTML = '';
+
+            pageReviewers.forEach(reviewer => {
+                if (!reviewer.isAI) { // Don't show AI recommendations in the main list
+                    const card = createReviewerCard(reviewer, false);
+                    container.appendChild(card);
+                }
+            });
+
+            updatePaginationControls();
+        }
+
+        function createReviewerCard(reviewer, isAI = false) {
+            const card = document.createElement('div');
+            const isSelected = selectedReviewers.find(r => r.id === reviewer.id);
+            
+            card.className = `reviewer-card ${isAI ? 'ai-recommended' : ''} ${isSelected ? 'selected' : ''}`;
+            
+            const availabilityClass = reviewer.availability === 'available' ? 'available' : 'limited';
+            const buttonText = isSelected ? '✓ Selected' : 'Select Reviewer';
+            const buttonClass = isSelected ? 'btn-secondary' : 'btn-success';
+
+            card.innerHTML = `
+                <div class="reviewer-header">
+                    <div class="reviewer-info">
+                        <div class="reviewer-name">${reviewer.name}</div>
+                        <div class="reviewer-institution">${reviewer.institution}</div>
+                        <div class="reviewer-expertise">Expertise: ${reviewer.expertise}</div>
+                        <div class="text-xs text-secondary">Recent Publications: ${reviewer.recentPapers} papers • H-index: ${reviewer.hIndex}</div>
+                    </div>
+                    <div class="reviewer-actions">
+                        ${isAI ? `<div class="match-score">${reviewer.matchScore}%</div>` : ''}
+                        <div class="availability-status ${availabilityClass}">${reviewer.availability.charAt(0).toUpperCase() + reviewer.availability.slice(1)}</div>
+                        <button class="btn ${buttonClass} btn-sm" onclick="toggleReviewer('${reviewer.id}', '${reviewer.name}', this)" ${isSelected ? 'disabled' : ''}>
+                            ${buttonText}
+                        </button>
+                    </div>
+                </div>
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <div class="metric-value">${reviewer.responseTime}d</div>
+                        <div class="metric-label">Avg Response</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">${reviewer.completionRate}%</div>
+                        <div class="metric-label">Completion Rate</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">${reviewer.qualityScore}/5</div>
+                        <div class="metric-label">Quality Score</div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function toggleReviewer(id, name, buttonElement) {
+            const existingIndex = selectedReviewers.findIndex(r => r.id === id);
+            
+            if (existingIndex > -1) {
+                // Remove reviewer
+                selectedReviewers.splice(existingIndex, 1);
+                buttonElement.textContent = 'Select Reviewer';
+                buttonElement.className = 'btn btn-success btn-sm';
+                buttonElement.disabled = false;
+                buttonElement.closest('.reviewer-card').classList.remove('selected');
+            } else {
+                // Add reviewer
+                if (selectedReviewers.length >= 2) {
+                    alert('You can only select 2 reviewers. Please remove a reviewer first.');
+                    return;
+                }
+                
+                selectedReviewers.push({ id, name });
+                buttonElement.textContent = '✓ Selected';
+                buttonElement.className = 'btn btn-secondary btn-sm';
+                buttonElement.disabled = true;
+                buttonElement.closest('.reviewer-card').classList.add('selected');
+            }
+            
+            updateSelectedPanel();
+            updateAssignmentStatus();
+        }
+
+        function updateSelectedPanel() {
+            const panel = document.getElementById('selected-panel');
+            const countElement = document.getElementById('reviewer-count');
+            const listElement = document.getElementById('selected-list');
+            
+            if (selectedReviewers.length > 0) {
+                panel.style.display = 'block';
+                countElement.textContent = selectedReviewers.length;
+                
+                listElement.innerHTML = '';
+                selectedReviewers.forEach(reviewer => {
+                    const reviewerElement = document.createElement('div');
+                    reviewerElement.className = 'selected-reviewer';
+                    reviewerElement.innerHTML = `
+                        ${reviewer.name}
+                        <button class="remove-reviewer" onclick="removeReviewer('${reviewer.id}')">×</button>
+                    `;
+                    listElement.appendChild(reviewerElement);
+                });
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+
+        function removeReviewer(id) {
+            const reviewer = selectedReviewers.find(r => r.id === id);
+            if (reviewer) {
+                toggleReviewer(id, reviewer.name, null);
+                
+                // Reset all cards with this reviewer
+                document.querySelectorAll('.reviewer-card').forEach(card => {
+                    const button = card.querySelector('button');
+                    const cardName = card.querySelector('.reviewer-name').textContent;
+                    if (cardName === reviewer.name) {
+                        button.textContent = 'Select Reviewer';
+                        button.className = 'btn btn-success btn-sm';
+                        button.disabled = false;
+                        card.classList.remove('selected');
+                    }
+                });
+            }
+        }
+
+        function updateAssignmentStatus() {
+            const statusAlert = document.getElementById('assignment-status');
+            const sendBtn = document.getElementById('send-btn');
+            
+            const count = selectedReviewers.length;
+            
+            if (count === 0) {
+                statusAlert.innerHTML = '<strong>Selection Required:</strong> Please select exactly 2 reviewers to proceed with invitations.';
+                statusAlert.className = 'alert alert-warning';
+                sendBtn.disabled = true;
+            } else if (count === 1) {
+                statusAlert.innerHTML = '<strong>Selection Incomplete:</strong> Please select 1 more reviewer (2 total required).';
+                statusAlert.className = 'alert alert-warning';
+                sendBtn.disabled = true;
+            } else if (count === 2) {
+                statusAlert.innerHTML = '<strong>✅ Ready to Send:</strong> 2 reviewers selected. You can now send invitations.';
+                statusAlert.className = 'alert alert-success';
+                sendBtn.disabled = false;
+            }
+        }
+
+        function filterReviewers() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const areaFilter = document.getElementById('area-filter').value;
+            const availabilityFilter = document.getElementById('availability-filter').value;
+
+            filteredReviewers = allReviewers.filter(reviewer => {
+                const matchesSearch = reviewer.name.toLowerCase().includes(searchTerm) || 
+                                    reviewer.expertise.toLowerCase().includes(searchTerm);
+                const matchesArea = !areaFilter || reviewer.researchArea === areaFilter;
+                const matchesAvailability = !availabilityFilter || reviewer.availability === availabilityFilter;
+                
+                return matchesSearch && matchesArea && matchesAvailability;
+            });
+
+            currentPage = 1;
+            renderReviewerList();
+        }
+
+        function updatePaginationControls() {
+            const totalPages = Math.ceil(filteredReviewers.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage + 1;
+            const endIndex = Math.min(currentPage * itemsPerPage, filteredReviewers.length);
+
+            // Update info
+            document.getElementById('page-info').textContent = `${startIndex}-${endIndex}`;
+            document.getElementById('total-count').textContent = filteredReviewers.length;
+            document.getElementById('page-info-bottom').textContent = `${startIndex}-${endIndex}`;
+            document.getElementById('total-count-bottom').textContent = filteredReviewers.length;
+
+            // Update buttons
+            document.getElementById('prev-btn').disabled = currentPage <= 1;
+            document.getElementById('next-btn').disabled = currentPage >= totalPages;
+            document.getElementById('prev-btn-bottom').disabled = currentPage <= 1;
+            document.getElementById('next-btn-bottom').disabled = currentPage >= totalPages;
+
+            // Update page numbers
+            updatePageNumbers('page-numbers');
+            updatePageNumbers('page-numbers-bottom');
+        }
+
+        function updatePageNumbers(containerId) {
+            const container = document.getElementById(containerId);
+            const totalPages = Math.ceil(filteredReviewers.length / itemsPerPage);
+            container.innerHTML = '';
+
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => goToPage(i);
+                container.appendChild(pageBtn);
+            }
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderReviewerList();
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderReviewerList();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(filteredReviewers.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderReviewerList();
+            }
+        }
+
+        function saveDraft() {
+            if (selectedReviewers.length > 0) {
+                alert(`✅ Selection saved!\n\nManuscript: MS-2025-0318-012\nSelected reviewers: ${selectedReviewers.map(r => r.name).join(', ')}\n\nYou can continue your selection later.`);
+            } else {
+                alert('⚠️ No reviewers selected to save.');
+            }
+        }
+
+        function sendInvitations() {
+            if (selectedReviewers.length !== 2) {
+                alert('Please select exactly 2 reviewers before sending invitations.');
+                return;
+            }
+
+            const reviewerNames = selectedReviewers.map(r => r.name).join(', ');
+            
+            if (!confirm(`Send reviewer invitations?\n\nManuscript: MS-2025-0318-012\nReviewers: ${reviewerNames}\n\nThis will initiate the external review process.`)) {
+                return;
+            }
+
+            // Simulate sending
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.textContent = 'Sending Invitations...';
+            sendBtn.disabled = true;
+            
+            setTimeout(() => {
+                alert(`🎉 Reviewer Invitations Sent!\n\nManuscript: MS-2025-0318-012\nTitle: "Novel Biocontrol Agents for Late Blight Management"\n\nInvited Reviewers:\n• ${reviewerNames}\n\n📅 Timeline:\n• Response deadline: 7 days\n• Review deadline: 3 weeks\n• Auto-reminders enabled\n\n✅ Next Steps:\n• Reviewers will receive email invitations\n• System will track responses automatically\n• You'll be notified of acceptances/declines\n• Review process begins upon acceptance\n\nYou can monitor progress in "Active Reviews".`);
+                
+                // Redirect to active reviews
+                setTimeout(() => {
+                    window.location.href = '#active-reviews';
+                }, 2000);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

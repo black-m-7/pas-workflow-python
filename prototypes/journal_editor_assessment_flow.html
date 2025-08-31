@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - Journal Editor Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-success {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--accent-warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .assessment-timeline {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .timeline-step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .timeline-step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .timeline-step.overdue {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .manuscript-info {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .manuscript-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .manuscript-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .assessment-section {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-secondary);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: var(--accent-primary);
+        }
+
+        .checklist-item.critical input[type="checkbox"] {
+            accent-color: var(--accent-danger);
+        }
+
+        .checklist-label {
+            flex: 1;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .checklist-critical {
+            color: var(--accent-danger);
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .status-day1 {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-detailed {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-overdue {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #dc2626;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .decision-panel {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .decision-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .file-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 0.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            transition: all 0.2s ease;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-link:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+        }
+
+        .progress-indicator {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .assessment-timeline {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .timeline-step {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .decision-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Journal Editor Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            New Submissions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11M11,9H13V7H11"/>
+                            </svg>
+                            Pending Assessments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9,12L11,14L15,10L20,15L20,8L13,8L15,10L11,6L7,10L3,6L3,18L9,12Z"/>
+                            </svg>
+                            Completed Reviews
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+                            </svg>
+                            Analytics
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">Manuscript Assessment - MS-2025-0319-010</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Elena Rodriguez</div>
+                            <div class="user-role">Journal Editor</div>
+                        </div>
+                        <div class="user-avatar">ER</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Editorial Assessment</h1>
+                        <p class="content-subtitle">Evaluate manuscript scope and quality for journal standards</p>
+                    </div>
+
+                    <!-- Assessment Timeline -->
+                    <!-- <div class="assessment-timeline">
+                        <div class="timeline-step completed">
+                            ✓ Submitted
+                        </div>
+                        <div class="timeline-step active">
+                            📋 Day 1: Scope Assessment
+                        </div>
+                        <div class="timeline-step">
+                            🔍 Days 2-4: Detailed Evaluation
+                        </div>
+                        <div class="timeline-step">
+                            ✅ Decision
+                        </div>
+                    </div> -->
+
+                    <div class="alert alert-danger" id="timeline-alert">
+                        <strong>⚠️ Assessment Overdue:</strong> Assessment was due yesterday. Please complete immediately.
+                    </div>
+
+                    <!-- Manuscript Information -->
+                    <div class="card">
+                        <div class="manuscript-info">
+                            <div class="manuscript-title">Organic Farming Practices and Soil Health Indicators</div>
+                            <div class="manuscript-meta">Submitted: March 19, 2025 • MS-2025-0319-010 • Day 1</div>
+                            <div class="manuscript-meta">Research Area: Soil Science • Manuscript Type: Original Research Article</div>
+                            <div class="manuscript-meta">Authors: Dr. Maria Gonzalez (University of the Philippines Los Baños)</div>
+                            <div class="manuscript-meta">Keywords: organic agriculture, soil health, sustainability indicators, crop yield</div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4 mt-4">
+                            <div>
+                                <div class="form-label">Word Count</div>
+                                <div class="text-sm">~4,200 words</div>
+                            </div>
+                            <div>
+                                <div class="form-label">References</div>
+                                <div class="text-sm">32 references</div>
+                            </div>
+                            <div>
+                                <div class="form-label">Files</div>
+                                <div class="text-sm">3 files (manuscript, 2 tables)</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="form-label">Files:</div>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                Manuscript.docx
+                            </a>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>
+                                </svg>
+                                Table1_SoilParameters.xlsx
+                            </a>
+                            <a href="#" class="file-link">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>
+                                </svg>
+                                Table2_YieldData.xlsx
+                            </a>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Manuscript Abstract</label>
+                            <textarea class="form-input" rows="6" readonly>This study evaluates the impact of organic farming practices on soil health indicators in lowland rice production systems. Using a randomized controlled trial across five farms in Central Luzon, we compared conventional farming methods with organic practices over three growing seasons. Key soil health indicators measured include organic matter content, microbial biomass, pH levels, and nutrient availability. Results show that organic practices significantly improved soil organic matter by 23% and increased beneficial microbial populations by 34% compared to conventional methods. Yield differences were minimal, with organic plots producing 96% of conventional yields. These findings suggest that organic farming practices can enhance soil health without significant yield penalties, supporting sustainable agricultural transitions in tropical rice systems.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Day 1: Scope Assessment -->
+                    <!-- <div class="assessment-section" id="scope-assessment">
+                        <div class="section-title">
+                            📋 Scope Assessment
+                            <span class="status-indicator status-day1">In Progress</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Manuscript Abstract</label>
+                            <textarea class="form-input" rows="6" readonly>This study evaluates the impact of organic farming practices on soil health indicators in lowland rice production systems. Using a randomized controlled trial across five farms in Central Luzon, we compared conventional farming methods with organic practices over three growing seasons. Key soil health indicators measured include organic matter content, microbial biomass, pH levels, and nutrient availability. Results show that organic practices significantly improved soil organic matter by 23% and increased beneficial microbial populations by 34% compared to conventional methods. Yield differences were minimal, with organic plots producing 96% of conventional yields. These findings suggest that organic farming practices can enhance soil health without significant yield penalties, supporting sustainable agricultural transitions in tropical rice systems.</textarea>
+                        </div>
+
+                        <ul class="checklist">
+                            <li class="checklist-item critical">
+                                <input type="checkbox" id="scope-1" data-critical="true">
+                                <label for="scope-1" class="checklist-label checklist-critical">
+                                    <strong>Within Journal Scope:</strong> Research falls within PAS AgriSciences focus areas
+                                </label>
+                            </li>
+                            <li class="checklist-item critical">
+                                <input type="checkbox" id="scope-2" data-critical="true">
+                                <label for="scope-2" class="checklist-label checklist-critical">
+                                    <strong>Research Area Match:</strong> Appropriate for selected research area (Soil Science)
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="scope-3">
+                                <label for="scope-3" class="checklist-label">
+                                    <strong>Manuscript Type:</strong> Content matches declared type (Original Research)
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="scope-4">
+                                <label for="scope-4" class="checklist-label">
+                                    <strong>Regional Relevance:</strong> Applicable to agricultural systems in target regions
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="scope-5">
+                                <label for="scope-5" class="checklist-label">
+                                    <strong>Abstract Clarity:</strong> Abstract clearly describes objectives, methods, and key findings
+                                </label>
+                            </li>
+                        </ul>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Initial Scope Assessment Notes</label>
+                            <textarea class="form-input" rows="3" placeholder="Add any notes about manuscript scope, relevance, or initial concerns..."></textarea>
+                        </div>
+                    </div> -->
+
+                    <!-- Days 2-4: Detailed Evaluation -->
+                    <!-- <div class="assessment-section" id="detailed-assessment" style="opacity: 0.6;">
+                        <div class="section-title">
+                            🔍 Detailed Evaluation
+                            <span class="status-indicator status-detailed">Pending</span>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>Note:</strong> Detailed evaluation will be available after completing the scope assessment.
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold mb-2">Technical Quality</h4>
+                                <ul class="checklist">
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="tech-1" disabled>
+                                        <label for="tech-1" class="checklist-label">Sound research methodology</label>
+                                    </li>
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="tech-2" disabled>
+                                        <label for="tech-2" class="checklist-label">Appropriate statistical analysis</label>
+                                    </li>
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="tech-3" disabled>
+                                        <label for="tech-3" class="checklist-label">Valid conclusions from data</label>
+                                    </li>
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="tech-4" disabled>
+                                        <label for="tech-4" class="checklist-label">Adequate sample size/design</label>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Ethics & Standards</h4>
+                                <ul class="checklist">
+                                    <li class="checklist-item critical">
+                                        <input type="checkbox" id="ethics-1" data-critical="true" disabled>
+                                        <label for="ethics-1" class="checklist-label checklist-critical">No plagiarism detected</label>
+                                    </li>
+                                    <li class="checklist-item critical">
+                                        <input type="checkbox" id="ethics-2" data-critical="true" disabled>
+                                        <label for="ethics-2" class="checklist-label checklist-critical">Proper citation practices</label>
+                                    </li>
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="ethics-3" disabled>
+                                        <label for="ethics-3" class="checklist-label">Ethics approval (if required)</label>
+                                    </li>
+                                    <li class="checklist-item">
+                                        <input type="checkbox" id="ethics-4" disabled>
+                                        <label for="ethics-4" class="checklist-label">Conflict of interest declared</label>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Detailed Quality Assessment</label>
+                            <textarea class="form-input" rows="4" placeholder="Provide detailed assessment of methodology, analysis, writing quality, and overall contribution..." disabled></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Identified Issues or Concerns</label>
+                            <textarea class="form-input" rows="3" placeholder="List any issues that need to be addressed..." disabled></textarea>
+                        </div>
+                    </div> -->
+
+                    <!-- Ethics Compliance Verification -->
+                    <!-- <div class="assessment-section">
+                        <div class="section-title">
+                            🛡️ Ethics Compliance Verification
+                            <span class="status-indicator status-day1">Active</span>
+                        </div>
+                        
+                        <ul class="checklist">
+                            <li class="checklist-item critical">
+                                <input type="checkbox" id="ethics-check-1" data-critical="true">
+                                <label for="ethics-check-1" class="checklist-label checklist-critical">
+                                    <strong>Originality:</strong> No evidence of plagiarism or duplicate submission
+                                </label>
+                            </li>
+                            <li class="checklist-item critical">
+                                <input type="checkbox" id="ethics-check-2" data-critical="true">
+                                <label for="ethics-check-2" class="checklist-label checklist-critical">
+                                    <strong>Authorship:</strong> All authors have contributed significantly and consent to submission
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="ethics-check-3">
+                                <label for="ethics-check-3" class="checklist-label">
+                                    <strong>Research Ethics:</strong> Human/animal research ethics approval obtained (if applicable)
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="ethics-check-4">
+                                <label for="ethics-check-4" class="checklist-label">
+                                    <strong>Data Sharing:</strong> Data availability and sharing policies addressed
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="ethics-check-5">
+                                <label for="ethics-check-5" class="checklist-label">
+                                    <strong>Conflicts of Interest:</strong> All potential conflicts properly disclosed
+                                </label>
+                            </li>
+                            <li class="checklist-item">
+                                <input type="checkbox" id="ethics-check-6">
+                                <label for="ethics-check-6" class="checklist-label">
+                                    <strong>Funding:</strong> Research funding sources properly acknowledged
+                                </label>
+                            </li>
+                        </ul>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Ethics Compliance Notes</label>
+                            <textarea class="form-input" rows="2" placeholder="Add any notes about ethics compliance or concerns..."></textarea>
+                        </div>
+                    </div> -->
+
+                    <!-- Assessment Progress -->
+                    <!-- <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Assessment Progress</h2>
+                                <p class="card-subtitle">Track completion of assessment components</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4">
+                            <div>
+                                <div class="font-medium mb-2">Scope Assessment</div>
+                                <div class="progress-indicator">
+                                    <div class="progress-fill" id="scope-progress" style="width: 0%;"></div>
+                                </div>
+                                <div id="scope-assessment-progress" class="text-xs text-secondary">0% complete</div>
+                            </div>
+                            <div style="opacity: 0.6;">
+                                <div class="font-medium mb-2">Detailed Evaluation</div>
+                                <div class="progress-indicator">
+                                    <div class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                                <div class="text-xs text-secondary">Pending scope completion</div>
+                            </div>
+                            <div>
+                                <div class="font-medium mb-2">Ethics Compliance</div>
+                                <div class="progress-indicator">
+                                    <div class="progress-fill" id="ethics-progress" style="width: 0%;"></div>
+                                </div>
+                                <div class="text-xs text-secondary">0% complete</div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Editorial Decision Panel -->
+                    <div class="decision-panel">
+                        <h3 class="font-semibold mb-4">Editorial Decision</h3>
+                        
+                        <div class="alert alert-info">
+                            <strong>Decision Status:</strong> Please complete the scope assessment and ethics compliance before making a decision.
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Decision</label>
+                            <select class="form-select" id="decision-select">
+                                <option value="">Select decision...</option>
+                                <option value="accept">Accept to Next Stage (Section Editor Review)</option>
+                                <option value="resubmit">Request Resubmission</option>
+                                <option value="reject">Reject</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="decision-rationale" style="display: none;">
+                            <label class="form-label">Decision Rationale</label>
+                            <textarea class="form-input" rows="4" placeholder="Provide clear reasoning for your decision. This will be communicated to the author."></textarea>
+                        </div>
+
+                        <div class="form-group" id="resubmission-requirements" style="display: none;">
+                            <label class="form-label">Resubmission Requirements</label>
+                            <textarea class="form-input" rows="3" placeholder="Specify what needs to be addressed for resubmission..."></textarea>
+                        </div>
+
+                        <div class="decision-buttons">
+                            <button class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+                            <button class="btn btn-outline" onclick="requestAdvice()">Request Colleague Advice</button>
+                            <button class="btn btn-success" id="submit-decision" onclick="submitDecision()">
+                                Submit Decision
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quick Actions</h2>
+                        </div>
+                        <div class="flex gap-4">
+                            <button class="btn btn-outline">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                View Full Manuscript
+                            </button>
+                            <button class="btn btn-outline">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"/>
+                                </svg>
+                                Contact Author
+                            </button>
+                            <!-- <button class="btn btn-outline">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>
+                                </svg>
+                                Run Plagiarism Check
+                            </button> -->
+                            <button class="btn btn-outline">
+                                <svg class="nav-icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,13L5.6,11.6L10,7.2L14.4,11.6L18.8,7.2L20.2,8.6L14.4,14.4L10,10L7,13Z"/>
+                                </svg>
+                                Assessment History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // let currentDay = 1;
+        // let scopeCompleted = false;
+        // let ethicsCompleted = false;
+        // let detailedCompleted = false;
+
+        // Initialize assessment tracking
+        document.addEventListener('DOMContentLoaded', function() {
+            // updateProgressTracking();
+            setupEventListeners();
+            
+            // Simulate day progression (for demo)
+            // In real app, this would be based on server date/time
+            setInterval(updateTimelineStatus, 60000); // Check every minute
+        });
+
+        function setupEventListeners() {
+            // Scope assessment checkboxes
+            // document.querySelectorAll('#scope-assessment input[type="checkbox"]').forEach(checkbox => {
+            //     checkbox.addEventListener('change', updateScopeProgress);
+            // });
+
+            // Ethics compliance checkboxes
+            // document.querySelectorAll('[id^="ethics-check-"]').forEach(checkbox => {
+            //     checkbox.addEventListener('change', updateEthicsProgress);
+            // });
+
+            // Decision select
+            document.getElementById('decision-select').addEventListener('change', function() {
+                const value = this.value;
+                const rationaleDiv = document.getElementById('decision-rationale');
+                const requirementsDiv = document.getElementById('resubmission-requirements');
+                
+                if (value) {
+                    rationaleDiv.style.display = 'block';
+                    requirementsDiv.style.display = value === 'resubmit' ? 'block' : 'none';
+                } else {
+                    rationaleDiv.style.display = 'none';
+                    requirementsDiv.style.display = 'none';
+                }
+            });
+        }
+
+        // function updateScopeProgress() {
+        //     const checkboxes = document.querySelectorAll('#scope-assessment input[type="checkbox"]');
+        //     const checked = document.querySelectorAll('#scope-assessment input[type="checkbox"]:checked');
+        //     const criticalBoxes = document.querySelectorAll('#scope-assessment input[data-critical="true"]');
+        //     const criticalChecked = document.querySelectorAll('#scope-assessment input[data-critical="true"]:checked');
+            
+        //     const progress = (checked.length / checkboxes.length) * 100;
+        //     document.getElementById('scope-progress').style.width = progress + '%';
+        //     document.querySelector('#scope-assessment-progress').textContent = Math.round(progress) + '% complete';
+            
+        //     // Check if scope assessment is complete (all critical items checked)
+        //     scopeCompleted = criticalChecked.length === criticalBoxes.length;
+            
+        //     if (scopeCompleted) {
+        //         enableDetailedAssessment();
+        //     }
+            
+        //     updateDecisionAvailability();
+        // }
+
+        // function updateEthicsProgress() {
+        //     const checkboxes = document.querySelectorAll('[id^="ethics-check-"]');
+        //     const checked = document.querySelectorAll('[id^="ethics-check-"]:checked');
+        //     const criticalBoxes = document.querySelectorAll('[id^="ethics-check-"][data-critical="true"]');
+        //     const criticalChecked = document.querySelectorAll('[id^="ethics-check-"][data-critical="true"]:checked');
+            
+        //     const progress = (checked.length / checkboxes.length) * 100;
+        //     document.getElementById('ethics-progress').style.width = progress + '%';
+            
+        //     // Ethics completed when all critical items are checked
+        //     ethicsCompleted = criticalChecked.length === criticalBoxes.length;
+            
+        //     updateDecisionAvailability();
+        // }
+
+        // function enableDetailedAssessment() {
+        //     const detailedSection = document.getElementById('detailed-assessment');
+        //     detailedSection.style.opacity = '1';
+            
+        //     // Enable all inputs in detailed assessment
+        //     detailedSection.querySelectorAll('input, textarea').forEach(input => {
+        //         input.disabled = false;
+        //     });
+            
+        //     // Update status
+        //     detailedSection.querySelector('.status-indicator').textContent = 'Available';
+        //     detailedSection.querySelector('.status-indicator').className = 'status-indicator status-day1';
+            
+        //     // Update alert
+        //     const alert = detailedSection.querySelector('.alert');
+        //     alert.innerHTML = '<strong>Scope Assessment Complete:</strong> You can now proceed with detailed evaluation.';
+        //     alert.className = 'alert alert-success';
+
+        //     // Setup detailed assessment progress tracking
+        //     detailedSection.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        //         checkbox.addEventListener('change', updateDetailedProgress);
+        //     });
+        // }
+
+        // function updateDetailedProgress() {
+        //     const checkboxes = document.querySelectorAll('#detailed-assessment input[type="checkbox"]');
+        //     const checked = document.querySelectorAll('#detailed-assessment input[type="checkbox"]:checked');
+            
+        //     const progress = (checked.length / checkboxes.length) * 100;
+        //     detailedCompleted = progress >= 80; // 80% completion threshold
+            
+        //     updateDecisionAvailability();
+        // }
+
+        // function updateDecisionAvailability() {
+        //     const decisionSelect = document.getElementById('decision-select');
+        //     const submitButton = document.getElementById('submit-decision');
+            
+        //     // Decision available when scope and ethics are completed
+        //     const canMakeDecision = scopeCompleted && ethicsCompleted;
+            
+        //     decisionSelect.disabled = !canMakeDecision;
+            
+        //     if (canMakeDecision) {
+        //         document.querySelector('.decision-panel .alert').innerHTML = 
+        //             '<strong>Ready for Decision:</strong> Scope assessment and ethics compliance completed.';
+        //         document.querySelector('.decision-panel .alert').className = 'alert alert-success';
+        //     }
+            
+        //     // Submit button enabled when decision is selected
+        //     submitButton.disabled = !canMakeDecision || !decisionSelect.value;
+        // }
+
+        // function updateTimelineStatus() {
+        //     // Simulate day progression
+        //     const submissionDate = new Date('2025-03-19');
+        //     const currentDate = new Date();
+        //     const daysSince = Math.floor((currentDate - submissionDate) / (1000 * 60 * 60 * 24)) + 1;
+            
+        //     if (daysSince > 1 && !scopeCompleted) {
+        //         // Mark as overdue
+        //         const alert = document.getElementById('timeline-alert');
+        //         alert.innerHTML = '<strong>⚠️ Assessment Overdue:</strong> Day 1 scope assessment was due yesterday. Please complete immediately.';
+        //         alert.className = 'alert alert-danger';
+                
+        //         document.querySelector('.timeline-step.active').className = 'timeline-step overdue';
+        //     }
+        // }
+
+        function saveDraft() {
+            // Simulate saving
+            alert('Assessment draft saved successfully!');
+        }
+
+        function requestAdvice() {
+            // Simulate requesting advice
+            alert('Colleague advice request sent. You will be notified when they respond.');
+        }
+
+        function submitDecision() {
+            const decision = document.getElementById('decision-select').value;
+            const rationale = document.querySelector('#decision-rationale textarea').value;
+            
+            if (!decision) {
+                alert('Please select a decision before submitting.');
+                return;
+            }
+            
+            if (!rationale.trim()) {
+                alert('Please provide a rationale for your decision.');
+                return;
+            }
+            
+            // Simulate submission
+            const submitButton = document.getElementById('submit-decision');
+            submitButton.textContent = 'Submitting...';
+            submitButton.disabled = true;
+            
+            setTimeout(() => {
+                let message = '';
+                switch(decision) {
+                    case 'accept':
+                        message = 'Decision submitted: Manuscript accepted to next stage. Section Editor will be assigned automatically.';
+                        break;
+                    case 'resubmit':
+                        message = 'Decision submitted: Resubmission requested. Author will be notified with your requirements.';
+                        break;
+                    case 'reject':
+                        message = 'Decision submitted: Manuscript rejected. Author will be notified with your rationale.';
+                        break;
+                }
+                
+                alert(message + '\n\nReference: MS-2025-0319-010');
+                
+                // In real app, would redirect to dashboard
+                window.location.href = '#dashboard';
+            }, 2000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 's':
+                        e.preventDefault();
+                        saveDraft();
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        if (!document.getElementById('submit-decision').disabled) {
+                            submitDecision();
+                        }
+                        break;
+                }
+            }
+        });
+
+        // Auto-save functionality
+        setInterval(() => {
+            // Auto-save form data every 30 seconds
+            console.log('Auto-saving assessment data...');
+            // In real app, would save to backend
+        }, 30000);
+    </script>
+</body>
+</html>

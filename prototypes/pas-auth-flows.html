@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication Workflow System - Auth & User Management</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* CSS Custom Properties for Easy Color Management */
+        :root {
+            /* Primary Colors */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            
+            /* Text Colors */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            
+            /* Accent Colors */
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            
+            /* Border Colors */
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            
+            /* Component Colors */
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .logo {
+            width: 8rem;
+        }
+        
+        /* Layout Components */
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .auth-sidebar {
+            flex: 1;
+            background: var(--sidebar-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .auth-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        /* Card Components */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .card-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-footer {
+            border-top: 1px solid var(--border-light);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Form Components */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-checkbox input {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent-primary);
+        }
+
+        .form-error {
+            color: var(--accent-danger);
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Button Components */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-light);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        /* Navigation Components */
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        /* Header Components */
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Content Components */
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* Progress Components */
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mt-4 { margin-top: 1rem; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .hidden { display: none; }
+
+        /* Screen-specific visibility */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .auth-layout {
+                flex-direction: column;
+            }
+            
+            .auth-sidebar {
+                min-height: auto;
+                padding: 1rem;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. LOGIN SCREEN -->
+        <div class="screen active" id="login">
+            <div class="auth-layout">
+                <div class="auth-sidebar">
+                    <div class="card" style="max-width: 400px; width: 100%;">
+                        <div class="card-header text-center">
+                            <img class="logo" src="pas_logo.png"/>
+                            <h1 class="card-title">Philippine Agricultural Scientists</h1>
+                            <p class="card-subtitle">Publication Workflow System</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="login-form">
+                                <div class="form-group">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-input" placeholder="Enter your email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-input" placeholder="Enter your password" required>
+                                </div>
+                                <div class="form-group">
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="remember">
+                                        <label for="remember" class="form-label" style="margin-bottom: 0;">Remember me</label>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-full" onclick="showScreen('dashboard')">Sign In</button>
+                            </form>
+                        </div>
+                        <div class="card-footer text-center">
+                            <p class="text-sm text-muted mb-2">Don't have an account?</p>
+                            <button class="btn btn-outline btn-full" onclick="showScreen('register')">Create Account</button>
+                            <div class="flex items-center justify-between mt-4 text-xs">
+                                <a href="#" onclick="showScreen('forgot-password')" class="text-muted">Forgot Password?</a>
+                                <a href="#" onclick="showScreen('mfa-setup')" class="text-muted">Setup MFA</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. REGISTRATION SCREEN -->
+        <div class="screen" id="register">
+            <div class="auth-layout">
+                <div class="auth-sidebar">
+                    <div class="card" style="max-width: 500px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Create Account</h1>
+                            <p class="card-subtitle">Join the Philippine Agricultural Scienctists Publication Network</p>
+                            <div class="step-indicator">
+                                <div class="step active">1. Basic Info</div>
+                                <div class="step">2. Role Selection</div>
+                                <div class="step">3. Verification</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form id="register-form">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" class="form-input" placeholder="First name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" class="form-input" placeholder="Last name" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-input" placeholder="your.email@university.edu" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Institution/Organization</label>
+                                    <input type="text" class="form-input" placeholder="University, Research Institute, or Agricultural Organization" required>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-input" placeholder="Create password" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Confirm Password</label>
+                                        <input type="password" class="form-input" placeholder="Confirm password" required>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-full" onclick="showScreen('role-selection')">Continue</button>
+                            </form>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button class="btn btn-secondary" onclick="showScreen('login')">← Back to Sign In</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ROLE SELECTION SCREEN -->
+        <div class="screen" id="role-selection">
+            <div class="auth-layout">
+                <div class="auth-main">
+                    <div class="card" style="max-width: 800px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Select Your Role</h1>
+                            <p class="card-subtitle">Choose your primary role in agricultural research publication</p>
+                            <div class="step-indicator">
+                                <div class="step completed">1. Basic Info</div>
+                                <div class="step active">2. Role Selection</div>
+                                <div class="step">3. Verification</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('author')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">🌱</div>
+                                        <h3 class="font-semibold mb-2">Author/Researcher</h3>
+                                        <p class="text-sm text-muted">Submit agricultural research manuscripts</p>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('reviewer')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">🔬</div>
+                                        <h3 class="font-semibold mb-2">External Reviewer</h3>
+                                        <p class="text-sm text-muted">Review agricultural science manuscripts</p>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('editor')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">📝</div>
+                                        <h3 class="font-semibold mb-2">Journal Editor</h3>
+                                        <p class="text-sm text-muted">Assess manuscripts for scope and quality</p>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('section-editor')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">🏛️</div>
+                                        <h3 class="font-semibold mb-2">Section Editor</h3>
+                                        <p class="text-sm text-muted">Manage reviews for specific agricultural fields</p>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('eic')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">👨‍🎓</div>
+                                        <h3 class="font-semibold mb-2">Editor-in-Chief</h3>
+                                        <p class="text-sm text-muted">Make final publication decisions</p>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem;" onclick="selectRole('admin')">
+                                    <div class="text-center">
+                                        <div class="user-avatar" style="margin: 0 auto 1rem;">⚙️</div>
+                                        <h3 class="font-semibold mb-2">Administrator</h3>
+                                        <p class="text-sm text-muted">System oversight and configuration</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <p class="text-sm text-muted">You can request additional roles after account verification</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. EMAIL VERIFICATION SCREEN -->
+        <div class="screen" id="email-verification">
+            <div class="auth-layout">
+                <div class="auth-sidebar">
+                    <div class="card" style="max-width: 500px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Verify Email</h1>
+                            <p class="card-subtitle">Check your inbox for verification code</p>
+                            <div class="step-indicator">
+                                <div class="step completed">1. Basic Info</div>
+                                <div class="step completed">2. Role Selection</div>
+                                <div class="step active">3. Verification</div>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-4">
+                                <div class="user-avatar" style="margin: 0 auto; background: var(--accent-secondary);">📧</div>
+                            </div>
+                            <p class="text-sm mb-4">We've sent password reset instructions to<br><strong>john.doe@university.edu</strong></p>
+                            <p class="text-xs text-muted mb-4">If you don't see the email in a few minutes, check your spam folder.</p>
+                            <button type="button" class="btn btn-primary btn-full" onclick="showScreen('login')">Return to Sign In</button>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button class="btn btn-outline btn-sm" onclick="showScreen('forgot-password')">Try Different Email</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. PROFILE SETUP SCREEN -->
+        <div class="screen" id="profile-setup">
+            <div class="auth-layout">
+                <div class="auth-main">
+                    <div class="card" style="max-width: 600px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Complete Your Profile</h1>
+                            <p class="card-subtitle">Set up your agricultural research expertise and preferences</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="profile-setup-form">
+                                <div class="form-group">
+                                    <label class="form-label">Research Areas</label>
+                                    <select class="form-select" multiple>
+                                        <option>Agricultural Chemistry</option>
+                                        <option>Agricultural Economics and Agribusiness Management</option>
+                                        <option>Agricultural Engineering</option>
+                                        <option>Agricultural Extension and Rural Sociology</option>
+                                        <option>Animal Biotechnology</option>
+                                        <option>Animal Physiology</option>
+                                        <option>Community Development</option>
+                                        <option>Crop Breeding and Genetics</option>
+                                        <option>Crop Physiology</option>
+                                        <option>Crop Production and Management</option>
+                                        <option>Crop Protection</option>
+                                        <option>Crop Science and Statistics</option>
+                                        <option>Entomology</option>
+                                        <option>Fisheries and Marine Sciences</option>
+                                        <option>Food/Crop Processing/Storage</option>
+                                        <option>Food Science</option>
+                                        <option>Insect Taxonomy and Systematics</option>
+                                        <option>Land and Water Resources Engineering</option>
+                                        <option>Plant Pathology</option>
+                                        <option>Postharvest Technology</option>
+                                        <option>Soil Science</option>
+                                        <option>Weed Science</option>
+                                    </select>
+                                    <div class="text-xs text-muted mt-1">Hold Ctrl/Cmd to select multiple areas</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Expertise Keywords</label>
+                                    <input type="text" class="form-input" placeholder="rice production, pest management, soil fertility, sustainable agriculture...">
+                                    <div class="text-xs text-muted mt-1">Separate keywords with commas</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Bio</label>
+                                    <textarea class="form-input" rows="4" placeholder="Brief professional biography..."></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="form-label">ORCID ID (Optional)</label>
+                                        <input type="text" class="form-input" placeholder="0000-0000-0000-0000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Availability Status</label>
+                                        <select class="form-select">
+                                            <option>Available for Reviews</option>
+                                            <option>Limited Availability</option>
+                                            <option>Currently Unavailable</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="notifications">
+                                        <label for="notifications" class="form-label" style="margin-bottom: 0;">Enable email notifications</label>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-full" onclick="showScreen('dashboard')">Complete Setup</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. FORGOT PASSWORD SCREEN -->
+        <div class="screen" id="forgot-password">
+            <div class="auth-layout">
+                <div class="auth-sidebar">
+                    <div class="card" style="max-width: 400px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Reset Password</h1>
+                            <p class="card-subtitle">Enter your email to receive reset instructions</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="forgot-password-form">
+                                <div class="form-group">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-input" placeholder="Enter your email" required>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-full" onclick="showScreen('reset-sent')">Send Reset Link</button>
+                            </form>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button class="btn btn-secondary" onclick="showScreen('login')">← Back to Sign In</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. RESET PASSWORD SENT SCREEN -->
+        <div class="screen" id="reset-sent">
+            <div class="auth-layout">
+                <div class="auth-sidebar">
+                    <div class="card" style="max-width: 400px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Check Your Email</h1>
+                            <p class="card-subtitle">Reset instructions have been sent</p>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-4">
+                                <div class="user-avatar" style="margin: 0 auto; background: var(--accent-secondary);">✓</div>
+                            </div>
+                            <p class="text-sm mb-4">We've sent a verification code to<br><strong>john.doe@university.edu</strong></p>
+                            <div class="form-group">
+                                <label class="form-label">Verification Code</label>
+                                <input type="text" class="form-input text-center" placeholder="Enter 6-digit code" maxlength="6" style="font-family: monospace; font-size: 1.125rem; letter-spacing: 0.2em;">
+                            </div>
+                            <button type="button" class="btn btn-primary btn-full" onclick="showScreen('profile-setup')">Verify & Continue</button>
+                        </div>
+                        <div class="card-footer text-center">
+                            <p class="text-xs text-muted mb-2">Didn't receive the code?</p>
+                            <button class="btn btn-outline btn-sm">Resend Code</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. MFA SETUP SCREEN -->
+        <div class="screen" id="mfa-setup">
+            <div class="auth-layout">
+                <div class="auth-main">
+                    <div class="card" style="max-width: 500px; width: 100%;">
+                        <div class="card-header text-center">
+                            <h1 class="card-title">Multi-Factor Authentication</h1>
+                            <p class="card-subtitle">Secure your account with two-factor authentication</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid gap-4">
+                                <div class="card" style="cursor: pointer; padding: 1.5rem; border: 2px solid var(--border-light);" onclick="selectMFAMethod('app')">
+                                    <div class="flex items-center gap-4">
+                                        <div class="user-avatar">📱</div>
+                                        <div>
+                                            <h3 class="font-semibold">Authenticator App</h3>
+                                            <p class="text-sm text-muted">Use Google Authenticator or similar app</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem; border: 2px solid var(--border-light);" onclick="selectMFAMethod('sms')">
+                                    <div class="flex items-center gap-4">
+                                        <div class="user-avatar">💬</div>
+                                        <div>
+                                            <h3 class="font-semibold">SMS Text Message</h3>
+                                            <p class="text-sm text-muted">Receive codes via text message</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card" style="cursor: pointer; padding: 1.5rem; border: 2px solid var(--border-light);" onclick="selectMFAMethod('email')">
+                                    <div class="flex items-center gap-4">
+                                        <div class="user-avatar">📧</div>
+                                        <div>
+                                            <h3 class="font-semibold">Email Verification</h3>
+                                            <p class="text-sm text-muted">Receive codes via email</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <button class="btn btn-secondary" onclick="showScreen('login')">Skip for Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. DASHBOARD SCREEN -->
+        <div class="screen" id="dashboard">
+            <div class="dashboard-layout">
+                <!-- Sidebar Navigation -->
+                <div class="dashboard-sidebar">
+                    <div class="nav-brand">
+                        <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                        <div class="nav-brand-subtitle">Temporary Screen</div>
+                    </div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active" onclick="showDashboardSection('overview')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                                </svg>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('profile')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                </svg>
+                                Profile
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('submissions')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                My Submissions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('reviews')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"/>
+                                </svg>
+                                Reviews
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('settings')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                                </svg>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="dashboard-main">
+                    <!-- Header -->
+                    <div class="dashboard-header">
+                        <div class="header-title">Dashboard</div>
+                        <div class="header-user">
+                            <div class="user-info">
+                                <div class="user-name">Dr. Maria Santos</div>
+                                <div class="user-role">Plant Pathology Reviewer</div>
+                            </div>
+                            <div class="user-avatar">MS</div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div class="dashboard-content">
+                        <!-- Overview Section -->
+                        <div class="dashboard-section active" id="overview-section">
+                            <div class="content-header">
+                                <h1 class="content-title">Welcome back, Maria</h1>
+                                <p class="content-subtitle">Here's what's happening with your agricultural research reviews and submissions</p>
+                            </div>
+
+                            <!-- Quick Stats -->
+                            <div class="grid grid-cols-3 gap-4 mb-4">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <div class="text-xs text-muted">Active Reviews</div>
+                                                <div class="text-2xl font-semibold">3</div>
+                                            </div>
+                                            <div class="user-avatar" style="background: var(--accent-primary);">📋</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <div class="text-xs text-muted">Pending Invitations</div>
+                                                <div class="text-2xl font-semibold">2</div>
+                                            </div>
+                                            <div class="user-avatar" style="background: var(--accent-warning);">📨</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <div class="text-xs text-muted">Completed This Month</div>
+                                                <div class="text-2xl font-semibold">5</div>
+                                            </div>
+                                            <div class="user-avatar" style="background: var(--accent-secondary);">✅</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Recent Activity</h2>
+                                </div>
+                                <div class="card-body">
+                                    <div class="space-y-4">
+                                        <div class="flex items-center gap-4 p-3 bg-tertiary rounded-lg">
+                                            <div class="user-avatar" style="background: var(--accent-primary);">🔬</div>
+                                            <div class="flex-1">
+                                                <div class="font-medium">New review invitation received</div>
+                                                <div class="text-sm text-muted">"Sustainable Pest Management in Rice Production" - Due in 3 weeks</div>
+                                            </div>
+                                            <button class="btn btn-primary btn-sm">Accept</button>
+                                        </div>
+                                        <div class="flex items-center gap-4 p-3 bg-tertiary rounded-lg">
+                                            <div class="user-avatar" style="background: var(--accent-warning);">⏰</div>
+                                            <div class="flex-1">
+                                                <div class="font-medium">Review deadline approaching</div>
+                                                <div class="text-sm text-muted">"Soil Microbiome and Crop Productivity" - Due in 2 days</div>
+                                            </div>
+                                            <button class="btn btn-outline btn-sm">Continue Review</button>
+                                        </div>
+                                        <div class="flex items-center gap-4 p-3 bg-tertiary rounded-lg">
+                                            <div class="user-avatar" style="background: var(--accent-secondary);">✅</div>
+                                            <div class="flex-1">
+                                                <div class="font-medium">Review completed and submitted</div>
+                                                <div class="text-sm text-muted">"Drought Tolerance in Wheat Varieties" - Certificate available</div>
+                                            </div>
+                                            <button class="btn btn-secondary btn-sm">Download Certificate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Section -->
+                        <div class="dashboard-section" id="profile-section" style="display: none;">
+                            <div class="content-header">
+                                <h1 class="content-title">Profile Management</h1>
+                                <p class="content-subtitle">Update your information and preferences</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Personal Information -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h2 class="card-title">Personal Information</h2>
+                                    </div>
+                                    <div class="card-body">
+                                        <form>
+                                            <div class="form-group">
+                                                <label class="form-label">Full Name</label>
+                                                <input type="text" class="form-input" value="Dr. Maria Santos">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" class="form-input" value="maria.santos@agri-university.edu">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Institution</label>
+                                                <input type="text" class="form-input" value="Agricultural University of the Philippines">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">ORCID ID</label>
+                                                <input type="text" class="form-input" value="0000-0000-0000-0000">
+                                            </div>
+                                            <button type="button" class="btn btn-primary">Update Information</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Expertise & Availability -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h2 class="card-title">Expertise & Availability</h2>
+                                    </div>
+                                    <div class="card-body">
+                                        <form>
+                                            <div class="form-group">
+                                                <label class="form-label">Research Areas</label>
+                                                <select class="form-select" multiple>
+                                                    <option selected>Plant Pathology</option>
+                                                    <option selected>Crop Protection</option>
+                                                    <option>Crop Breeding and Genetics</option>
+                                                    <option>Soil Science</option>
+                                                    <option>Entomology</option>
+                                                    <option>Weed Science</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Expertise Keywords</label>
+                                                <input type="text" class="form-input" value="plant diseases, fungal pathogens, disease resistance, integrated pest management">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Availability Status</label>
+                                                <select class="form-select">
+                                                    <option selected>Available for Reviews</option>
+                                                    <option>Limited Availability</option>
+                                                    <option>Currently Unavailable</option>
+                                                </select>
+                                            </div>
+                                            <button type="button" class="btn btn-primary">Update Expertise</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Security Settings -->
+                            <div class="card mt-4">
+                                <div class="card-header">
+                                    <h2 class="card-title">Security Settings</h2>
+                                </div>
+                                <div class="card-body">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <h3 class="font-semibold mb-2">Password</h3>
+                                            <p class="text-sm text-muted mb-4">Last updated 3 months ago</p>
+                                            <button class="btn btn-outline">Change Password</button>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold mb-2">Two-Factor Authentication</h3>
+                                            <p class="text-sm text-muted mb-4">Using authenticator app</p>
+                                            <button class="btn btn-outline">Manage MFA</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other sections would be implemented similarly -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple navigation between screens
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Add fade-in animation
+            document.getElementById(screenId).classList.add('fade-in');
+        }
+
+        // Dashboard section navigation
+        function showDashboardSection(sectionId) {
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update content sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId + '-section').style.display = 'block';
+            
+            // Update header title
+            document.querySelector('.header-title').textContent = 
+                sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+        }
+
+        // Role selection handler
+        function selectRole(role) {
+            // Remove previous selections
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.borderColor = 'var(--border-light)';
+            });
+            
+            // Highlight selected role
+            event.currentTarget.style.borderColor = 'var(--accent-primary)';
+            
+            // Store selected role (in real app, this would be saved)
+            console.log('Selected role:', role);
+            
+            // Auto-advance after selection
+            setTimeout(() => {
+                showScreen('email-verification');
+            }, 1000);
+        }
+
+        // MFA method selection
+        function selectMFAMethod(method) {
+            console.log('Selected MFA method:', method);
+            // In real app, this would navigate to specific setup flow
+            showScreen('login');
+        }
+
+        // Initialize tooltips and other interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects for cards
+            document.querySelectorAll('.card').forEach(card => {
+                if (card.style.cursor === 'pointer') {
+                    card.addEventListener('mouseenter', function() {
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                    });
+                    
+                    card.addEventListener('mouseleave', function() {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                    });
+                }
+            });
+            
+            // Form validation examples
+            document.querySelectorAll('input[required]').forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (!this.value.trim()) {
+                        this.style.borderColor = 'var(--accent-danger)';
+                    } else {
+                        this.style.borderColor = 'var(--border-medium)';
+                    }
+                });
+            });
+        });
+
+        // Simulated loading states
+        function simulateLoading(button) {
+            const originalText = button.textContent;
+            button.textContent = 'Loading...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAS Publication System - New Manuscript Submission</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-dark: #94a3b8;
+            --card-bg: var(--bg-secondary);
+            --input-bg: var(--bg-secondary);
+            --button-primary: var(--accent-primary);
+            --button-secondary: var(--bg-tertiary);
+            --sidebar-bg: var(--bg-secondary);
+            --header-bg: var(--bg-secondary);
+        }
+
+        img {
+            width: 2.5rem;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem 0;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--button-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--button-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-medium);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-brand {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-brand-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1.5rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--accent-danger);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--accent-danger);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .form-error {
+            font-size: 0.75rem;
+            color: var(--accent-danger);
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .step.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background: currentColor;
+            color: var(--bg-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-light);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--border-medium);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .file-upload-icon {
+            width: 3rem;
+            height: 3rem;
+            margin: 0 auto 1rem;
+            color: var(--text-muted);
+        }
+
+        .file-list {
+            margin-top: 1rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background: var(--bg-secondary);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-icon {
+            width: 2rem;
+            height: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .file-size {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .co-author-item {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .co-author-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .submission-summary {
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .summary-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .summary-content {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .file-size-indicator {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .file-size-indicator.warning {
+            color: var(--accent-warning);
+        }
+
+        .file-size-indicator.error {
+            color: var(--accent-danger);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-sidebar {
+                width: 100%;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .step-indicator {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .step {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="dashboard-layout">
+            <div class="dashboard-sidebar">
+                <div class="nav-brand">
+                    <div class="nav-brand-title"><span><img src="pas_logo.png"/></span> Workflow System</div>
+                    <div class="nav-brand-subtitle">Author Portal</div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,13H5V11H19V13Z"/>
+                            </svg>
+                            New Submission
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            My Submissions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            Profile
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="dashboard-main">
+                <div class="dashboard-header">
+                    <div class="header-title">New Manuscript Submission</div>
+                    <div class="header-user">
+                        <div class="user-info">
+                            <div class="user-name">Dr. Juan Rivera</div>
+                            <div class="user-role">Agricultural Researcher</div>
+                        </div>
+                        <div class="user-avatar">JR</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="content-header">
+                        <h1 class="content-title">Submit New Manuscript</h1>
+                        <p class="content-subtitle">Follow the steps below to submit your research for publication</p>
+                    </div>
+
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" data-step="1">
+                            <span class="step-number">1</span>
+                            Manuscript Type
+                        </div>
+                        <div class="step" data-step="2">
+                            <span class="step-number">2</span>
+                            Author Information
+                        </div>
+                        <div class="step" data-step="3">
+                            <span class="step-number">3</span>
+                            Manuscript Details
+                        </div>
+                        <div class="step" data-step="4">
+                            <span class="step-number">4</span>
+                            File Uploads
+                        </div>
+                        <div class="step" data-step="5">
+                            <span class="step-number">5</span>
+                            Review & Submit
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%;"></div>
+                    </div>
+
+                    <form id="submission-form">
+                        <!-- Step 1: Manuscript Type -->
+                        <div class="step-content active" id="step-1">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">Manuscript Type & Category</h2>
+                                        <p class="card-subtitle">Select the type and research area for your submission</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label required">Manuscript Type</label>
+                                    <select class="form-select" name="manuscript_type" required>
+                                        <option value="">Select manuscript type</option>
+                                        <option value="original_research">Original Research Article</option>
+                                        <option value="review">Review Article</option>
+                                        <option value="short_communication">Short Communication</option>
+                                        <option value="case_study">Case Study</option>
+                                        <option value="technical_note">Technical Note</option>
+                                    </select>
+                                    <div class="form-help">Choose the type that best describes your submission</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Primary Research Area</label>
+                                    <select class="form-select" name="research_area" required>
+                                        <option value="">Select primary research area</option>
+                                        <option value="agricultural_chemistry">Agricultural Chemistry</option>
+                                        <option value="agricultural_economics">Agricultural Economics and Agribusiness Management</option>
+                                        <option value="agricultural_engineering">Agricultural Engineering</option>
+                                        <option value="agricultural_extension">Agricultural Extension and Rural Sociology</option>
+                                        <option value="animal_biotechnology">Animal Biotechnology</option>
+                                        <option value="animal_physiology">Animal Physiology</option>
+                                        <option value="community_development">Community Development</option>
+                                        <option value="crop_breeding">Crop Breeding and Genetics</option>
+                                        <option value="crop_physiology">Crop Physiology</option>
+                                        <option value="crop_production">Crop Production and Management</option>
+                                        <option value="crop_protection">Crop Protection</option>
+                                        <option value="crop_science">Crop Science and Statistics</option>
+                                        <option value="entomology">Entomology</option>
+                                        <option value="fisheries">Fisheries and Marine Sciences</option>
+                                        <option value="food_processing">Food/Crop Processing/Storage</option>
+                                        <option value="food_science">Food Science</option>
+                                        <option value="insect_taxonomy">Insect Taxonomy and Systematics</option>
+                                        <option value="land_water_resources">Land and Water Resources Engineering</option>
+                                        <option value="plant_pathology">Plant Pathology</option>
+                                        <option value="postharvest">Postharvest Technology</option>
+                                        <option value="soil_science">Soil Science</option>
+                                        <option value="weed_science">Weed Science</option>
+                                    </select>
+                                    <div class="form-help">This helps us assign appropriate reviewers</div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <strong>Before you continue:</strong> Make sure you have all required files ready:
+                                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                        <li>Manuscript file (MS Word format)</li>
+                                        <li>Tables (MS Excel format, if applicable)</li>
+                                        <li>Figures (JPG/PNG format, if applicable)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Author Information -->
+                        <div class="step-content" id="step-2">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">Author Information</h2>
+                                        <p class="card-subtitle">Corresponding author and co-author details</p>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <strong>Corresponding Author:</strong> Dr. Juan Rivera (juan.rivera@university.edu) - This cannot be changed for this submission
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <label class="form-label">Co-Authors</label>
+                                        <button type="button" class="btn btn-outline" onclick="addCoAuthor()">+ Add Co-Author</button>
+                                    </div>
+                                    <div class="form-help mb-4">Add any co-authors for this manuscript. All authors will be listed in the order entered.</div>
+                                    
+                                    <div id="co-authors-list">
+                                        <!-- Co-authors will be dynamically added here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Manuscript Details -->
+                        <div class="step-content" id="step-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">Manuscript Details</h2>
+                                        <p class="card-subtitle">Title, abstract, and key information about your manuscript</p>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Manuscript Title</label>
+                                    <input type="text" class="form-input" name="title" placeholder="Enter the full title of your manuscript" required>
+                                    <div class="form-help">Use a descriptive title that clearly indicates the content and scope of your research</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Short Title (Running Head)</label>
+                                    <input type="text" class="form-input" name="short_title" placeholder="Abbreviated title for page headers (optional)" maxlength="40">
+                                    <div class="form-help">Maximum 40 characters. Leave blank to auto-generate from main title.</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Abstract</label>
+                                    <textarea class="form-input" name="abstract" rows="8" placeholder="Enter your manuscript abstract..." required></textarea>
+                                    <div class="form-help">Provide a concise summary of your research objectives, methods, results, and conclusions</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Keywords</label>
+                                    <input type="text" class="form-input" name="keywords" placeholder="keyword1, keyword2, keyword3, ...">
+                                    <div class="form-help">Separate keywords with commas. These help with indexing and searchability.</div>
+                                </div>
+
+                                <!-- <div class="grid grid-cols-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Word Count (approximate)</label>
+                                        <input type="number" class="form-input" name="word_count" placeholder="e.g., 5000">
+                                        <div class="form-help">Exclude references and tables</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Number of References</label>
+                                        <input type="number" class="form-input" name="reference_count" placeholder="e.g., 25">
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <!-- Step 4: File Uploads -->
+                        <div class="step-content" id="step-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">File Uploads</h2>
+                                        <p class="card-subtitle">Upload your manuscript and supporting files</p>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning">
+                                    <strong>File Requirements:</strong>
+                                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                        <li><strong>Manuscript:</strong> MS Word (.doc, .docx) only</li>
+                                        <li><strong>Tables:</strong> MS Excel (.xls, .xlsx) only</li>
+                                        <li><strong>Figures:</strong> JPG or PNG only</li>
+                                        <li><strong>Total size limit:</strong> 50MB for all files combined</li>
+                                    </ul>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Manuscript File</label>
+                                    <div class="file-upload-area" onclick="document.getElementById('manuscript-file').click()">
+                                        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                        </svg>
+                                        <div style="margin-bottom: 0.5rem; font-weight: 500;">Click to upload manuscript file</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">MS Word (.doc, .docx) files only</div>
+                                    </div>
+                                    <input type="file" id="manuscript-file" accept=".doc,.docx" style="display: none;" onchange="handleFileUpload(this, 'manuscript')">
+                                    <div id="manuscript-files" class="file-list"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Tables (Optional)</label>
+                                    <div class="file-upload-area" onclick="document.getElementById('tables-file').click()">
+                                        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>
+                                        </svg>
+                                        <div style="margin-bottom: 0.5rem; font-weight: 500;">Click to upload tables</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">MS Excel (.xls, .xlsx) files only</div>
+                                    </div>
+                                    <input type="file" id="tables-file" accept=".xls,.xlsx" multiple style="display: none;" onchange="handleFileUpload(this, 'tables')">
+                                    <div id="tables-files" class="file-list"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Figures (Optional)</label>
+                                    <div class="file-upload-area" onclick="document.getElementById('figures-file').click()">
+                                        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z"/>
+                                        </svg>
+                                        <div style="margin-bottom: 0.5rem; font-weight: 500;">Click to upload figures</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">JPG or PNG files only</div>
+                                    </div>
+                                    <input type="file" id="figures-file" accept=".jpg,.jpeg,.png" multiple style="display: none;" onchange="handleFileUpload(this, 'figures')">
+                                    <div id="figures-files" class="file-list"></div>
+                                </div>
+
+                                <div class="file-size-indicator" id="total-size">
+                                    Total upload size: <span id="size-display">0 MB</span> / 50 MB
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 5: Review & Submit -->
+                        <div class="step-content" id="step-5">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">Review Your Submission</h2>
+                                        <p class="card-subtitle">Please review all information before submitting</p>
+                                    </div>
+                                </div>
+
+                                <div class="submission-summary" id="submission-summary">
+                                    <!-- Summary will be populated by JavaScript -->
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <strong>What happens next?</strong>
+                                    <ol style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                        <li>You'll receive an immediate confirmation email with your manuscript ID</li>
+                                        <li>Journal Editor will perform initial assessment (1-4 days)</li>
+                                        <li>If accepted for review, Section Editor will assign reviewers (within 2 weeks)</li>
+                                        <li>External review process will begin (3 weeks + possible extension)</li>
+                                        <li>You'll be notified at each stage of the process</li>
+                                    </ol>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="flex items-center gap-4">
+                                        <input type="checkbox" id="terms-agreement" required>
+                                        <label for="terms-agreement" class="form-label required">
+                                            I confirm that this manuscript has not been published elsewhere and is not under consideration for publication in another journal. I agree to the journal's submission guidelines and publication policies.
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn btn-secondary" id="prev-btn" onclick="previousStep()" style="display: none;">
+                                ← Previous
+                            </button>
+                            <div class="flex gap-4">
+                                <button type="button" class="btn btn-outline" onclick="saveDraft()">Save as Draft</button>
+                                <button type="button" class="btn btn-primary" id="next-btn" onclick="nextStep()">
+                                    Next →
+                                </button>
+                                <button type="submit" class="btn btn-primary" id="submit-btn" style="display: none;">
+                                    Submit Manuscript
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let uploadedFiles = {
+            manuscript: [],
+            tables: [],
+            figures: []
+        };
+        let totalFileSize = 0;
+        const maxFileSize = 50 * 1024 * 1024; // 50MB in bytes
+        let coAuthorCount = 0;
+
+        // Step navigation
+        function nextStep() {
+            if (validateStep(currentStep)) {
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    updateStepDisplay();
+                }
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        }
+
+        function updateStepDisplay() {
+            // Update step indicator
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+
+            // Update progress bar
+            const progress = (currentStep / totalSteps) * 100;
+            document.querySelector('.progress-fill').style.width = progress + '%';
+
+            // Show/hide step content
+            document.querySelectorAll('.step-content').forEach((content, index) => {
+                content.classList.remove('active');
+                if (index + 1 === currentStep) {
+                    content.classList.add('active');
+                }
+            });
+
+            // Update navigation buttons
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+
+            prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+            nextBtn.style.display = currentStep < totalSteps ? 'block' : 'none';
+            submitBtn.style.display = currentStep === totalSteps ? 'block' : 'none';
+
+            // Update summary if on final step
+            if (currentStep === totalSteps) {
+                updateSubmissionSummary();
+            }
+        }
+
+        function validateStep(step) {
+            const stepElement = document.getElementById(`step-${step}`);
+            const requiredFields = stepElement.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                }
+            });
+
+            // Additional validation for specific steps
+            if (step === 4) {
+                // Validate file uploads - manuscript is required
+                if (uploadedFiles.manuscript.length === 0) {
+                    alert('Please upload a manuscript file before continuing.');
+                    return false;
+                }
+            }
+
+            if (!isValid) {
+                alert('Please fill in all required fields.');
+            }
+
+            return isValid;
+        }
+
+        // Co-author management
+        function addCoAuthor() {
+            coAuthorCount++;
+            const coAuthorsList = document.getElementById('co-authors-list');
+            
+            const coAuthorDiv = document.createElement('div');
+            coAuthorDiv.className = 'co-author-item';
+            coAuthorDiv.innerHTML = `
+                <div class="co-author-header">
+                    <h4 class="font-medium">Co-Author ${coAuthorCount}</h4>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="removeCoAuthor(this)">Remove</button>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" name="coauthor_firstname_${coAuthorCount}" placeholder="First Name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" name="coauthor_lastname_${coAuthorCount}" placeholder="Last Name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" name="coauthor_email_${coAuthorCount}" placeholder="email@institution.edu">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Institution</label>
+                        <input type="text" class="form-input" name="coauthor_institution_${coAuthorCount}" placeholder="Institution name">
+                    </div>
+                </div>
+            `;
+            
+            coAuthorsList.appendChild(coAuthorDiv);
+        }
+
+        function removeCoAuthor(button) {
+            button.closest('.co-author-item').remove();
+        }
+
+        // File upload handling
+        function handleFileUpload(input, type) {
+            const files = Array.from(input.files);
+            
+            files.forEach(file => {
+                if (validateFile(file, type)) {
+                    uploadedFiles[type].push(file);
+                    displayFile(file, type);
+                    updateTotalFileSize();
+                }
+            });
+            
+            // Clear the input to allow re-uploading the same file
+            input.value = '';
+        }
+
+        function validateFile(file, type) {
+            const allowedTypes = {
+                manuscript: ['.doc', '.docx'],
+                tables: ['.xls', '.xlsx'],
+                figures: ['.jpg', '.jpeg', '.png']
+            };
+
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedTypes[type].includes(fileExtension)) {
+                alert(`Invalid file type for ${type}. Allowed types: ${allowedTypes[type].join(', ')}`);
+                return false;
+            }
+
+            if (type === 'manuscript' && uploadedFiles.manuscript.length > 0) {
+                alert('Only one manuscript file is allowed. Please remove the existing file first.');
+                return false;
+            }
+
+            if (totalFileSize + file.size > maxFileSize) {
+                alert(`Total file size would exceed 50MB limit. Current size: ${formatFileSize(totalFileSize)}, Adding: ${formatFileSize(file.size)}`);
+                return false;
+            }
+
+            return true;
+        }
+
+        function displayFile(file, type) {
+            const container = document.getElementById(`${type}-files`);
+            
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <svg class="file-icon" viewBox="0 0 24 24" fill="currentColor">
+                        ${getFileIcon(type)}
+                    </svg>
+                    <div class="file-details">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-size">${formatFileSize(file.size)}</div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeFile('${file.name}', '${type}', this)">
+                    Remove
+                </button>
+            `;
+            
+            container.appendChild(fileItem);
+        }
+
+        function removeFile(fileName, type, button) {
+            // Find and remove file from uploadedFiles
+            const fileIndex = uploadedFiles[type].findIndex(file => file.name === fileName);
+            if (fileIndex > -1) {
+                const removedFile = uploadedFiles[type].splice(fileIndex, 1)[0];
+                totalFileSize -= removedFile.size;
+                updateTotalFileSize();
+            }
+            
+            // Remove from display
+            button.closest('.file-item').remove();
+        }
+
+        function updateTotalFileSize() {
+            totalFileSize = 0;
+            Object.values(uploadedFiles).forEach(fileArray => {
+                fileArray.forEach(file => {
+                    totalFileSize += file.size;
+                });
+            });
+            
+            const sizeDisplay = document.getElementById('size-display');
+            const totalSizeElement = document.getElementById('total-size');
+            
+            sizeDisplay.textContent = formatFileSize(totalFileSize);
+            
+            if (totalFileSize > maxFileSize * 0.9) {
+                totalSizeElement.className = 'file-size-indicator error';
+            } else if (totalFileSize > maxFileSize * 0.7) {
+                totalSizeElement.className = 'file-size-indicator warning';
+            } else {
+                totalSizeElement.className = 'file-size-indicator';
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 MB';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(type) {
+            const icons = {
+                manuscript: '<path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>',
+                tables: '<path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>',
+                figures: '<path d="M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z"/>'
+            };
+            return icons[type] || icons.manuscript;
+        }
+
+        // Submission summary
+        function updateSubmissionSummary() {
+            const form = document.getElementById('submission-form');
+            const formData = new FormData(form);
+            
+            const summary = document.getElementById('submission-summary');
+            summary.innerHTML = `
+                <div class="summary-section">
+                    <div class="summary-title">Manuscript Type & Category</div>
+                    <div class="summary-content">
+                        Type: ${getSelectText('manuscript_type')}<br>
+                        Research Area: ${getSelectText('research_area')}
+                    </div>
+                </div>
+                
+                <div class="summary-section">
+                    <div class="summary-title">Authors</div>
+                    <div class="summary-content">
+                        <strong>Corresponding Author:</strong> Dr. Juan Rivera (juan.rivera@university.edu)<br>
+                        ${getCoAuthorsSummary()}
+                    </div>
+                </div>
+                
+                <div class="summary-section">
+                    <div class="summary-title">Manuscript Details</div>
+                    <div class="summary-content">
+                        <strong>Title:</strong> ${formData.get('title') || 'Not specified'}<br>
+                        <strong>Short Title:</strong> ${formData.get('short_title') || 'Not specified'}<br>
+                        <strong>Keywords:</strong> ${formData.get('keywords') || 'Not specified'}<br>
+                        <strong>Word Count:</strong> ${formData.get('word_count') || 'Not specified'}<br>
+                        <strong>References:</strong> ${formData.get('reference_count') || 'Not specified'}
+                    </div>
+                </div>
+                
+                <div class="summary-section">
+                    <div class="summary-title">Files</div>
+                    <div class="summary-content">
+                        ${getFilesSummary()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getSelectText(selectName) {
+            const select = document.querySelector(`[name="${selectName}"]`);
+            return select.options[select.selectedIndex]?.text || 'Not selected';
+        }
+
+        function getCoAuthorsSummary() {
+            const coAuthors = document.querySelectorAll('.co-author-item');
+            if (coAuthors.length === 0) {
+                return '<strong>Co-Authors:</strong> None';
+            }
+            
+            let summary = '<strong>Co-Authors:</strong><br>';
+            coAuthors.forEach((item, index) => {
+                const firstName = item.querySelector(`[name*="firstname"]`)?.value || '';
+                const lastName = item.querySelector(`[name*="lastname"]`)?.value || '';
+                const email = item.querySelector(`[name*="email"]`)?.value || '';
+                if (firstName || lastName) {
+                    summary += `${index + 1}. ${firstName} ${lastName} ${email ? '(' + email + ')' : ''}<br>`;
+                }
+            });
+            return summary;
+        }
+
+        function getFilesSummary() {
+            let summary = '';
+            summary += `<strong>Manuscript:</strong> ${uploadedFiles.manuscript.length} file(s)<br>`;
+            summary += `<strong>Tables:</strong> ${uploadedFiles.tables.length} file(s)<br>`;
+            summary += `<strong>Figures:</strong> ${uploadedFiles.figures.length} file(s)<br>`;
+            summary += `<strong>Total Size:</strong> ${formatFileSize(totalFileSize)}`;
+            return summary;
+        }
+
+        // Save draft
+        function saveDraft() {
+            // Simulate saving draft
+            alert('Draft saved successfully! You can continue your submission later from your dashboard.');
+        }
+
+        // Form submission
+        document.getElementById('submission-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!document.getElementById('terms-agreement').checked) {
+                alert('Please agree to the terms and conditions before submitting.');
+                return;
+            }
+            
+            // Simulate submission process
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                alert('Manuscript submitted successfully! You will receive a confirmation email shortly with your manuscript ID: MS-2025-' + Math.random().toString(36).substr(2, 9).toUpperCase());
+                
+                // In real app, would redirect to dashboard
+                window.location.href = '#dashboard';
+            }, 3000);
+        });
+
+        // Drag and drop functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadAreas = document.querySelectorAll('.file-upload-area');
+            
+            uploadAreas.forEach(area => {
+                area.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+                
+                area.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+                
+                area.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                    
+                    const files = e.dataTransfer.files;
+                    const input = this.parentNode.querySelector('input[type="file"]');
+                    
+                    // Determine file type based on input ID
+                    let type = '';
+                    if (input.id.includes('manuscript')) type = 'manuscript';
+                    else if (input.id.includes('tables')) type = 'tables';
+                    else if (input.id.includes('figures')) type = 'figures';
+                    
+                    Array.from(files).forEach(file => {
+                        if (validateFile(file, type)) {
+                            uploadedFiles[type].push(file);
+                            displayFile(file, type);
+                            updateTotalFileSize();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
