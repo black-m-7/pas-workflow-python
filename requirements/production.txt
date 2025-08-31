@@ -1,0 +1,7 @@
+-r base.txt
+
+# Production WSGI Server
+gunicorn==21.2.0
+
+# Production Utilities
+django-health-check==3.17.0

@@ -1,0 +1,239 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design Tokens Configuration */
+:root {
+  /* Colors - Academic Blue & Green Theme */
+  --color-primary: #1e40af;        /* Blue 700 */
+  --color-primary-light: #3b82f6;  /* Blue 500 */
+  --color-primary-dark: #1e3a8a;   /* Blue 800 */
+  
+  --color-secondary: #059669;      /* Emerald 600 */
+  --color-secondary-light: #10b981; /* Emerald 500 */
+  --color-secondary-dark: #047857; /* Emerald 700 */
+  
+  --color-success: #10b981;        /* Emerald 500 */
+  --color-warning: #f59e0b;        /* Amber 500 */
+  --color-error: #ef4444;          /* Red 500 */
+  --color-info: #3b82f6;           /* Blue 500 */
+  
+  /* Neutral Colors */
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+  
+  /* Typography */
+  --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-mono: 'JetBrains Mono', Monaco, 'Cascadia Code', monospace;
+  
+  /* Spacing Scale */
+  --spacing-xs: 0.25rem;   /* 4px */
+  --spacing-sm: 0.5rem;    /* 8px */
+  --spacing-md: 1rem;      /* 16px */
+  --spacing-lg: 1.5rem;    /* 24px */
+  --spacing-xl: 2rem;      /* 32px */
+  --spacing-2xl: 3rem;     /* 48px */
+  --spacing-3xl: 4rem;     /* 64px */
+  
+  /* Border Radius */
+  --radius-sm: 0.375rem;   /* 6px */
+  --radius-md: 0.5rem;     /* 8px */
+  --radius-lg: 0.75rem;    /* 12px */
+  --radius-xl: 1rem;       /* 16px */
+  --radius-full: 9999px;   /* Full rounded */
+  
+  /* Box Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+/* Custom Component Classes */
+@layer components {
+  /* Card Components */
+  .pas-card {
+    @apply bg-white rounded-xl shadow-md border border-gray-200 p-6;
+  }
+  
+  .pas-card-header {
+    @apply flex items-center justify-between mb-6 pb-4 border-b border-gray-100;
+  }
+  
+  .pas-card-title {
+    @apply text-xl font-semibold text-gray-900;
+  }
+  
+  .pas-card-subtitle {
+    @apply text-sm text-gray-600 mt-1;
+  }
+  
+  /* Button Components */
+  .pas-btn {
+    @apply inline-flex items-center px-4 py-2 rounded-lg font-medium text-sm 
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .pas-btn-primary {
+    @apply pas-btn bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500
+           shadow-sm hover:shadow-md;
+  }
+  
+  .pas-btn-secondary {
+    @apply pas-btn bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500
+           border border-gray-300;
+  }
+  
+  .pas-btn-success {
+    @apply pas-btn bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500
+           shadow-sm hover:shadow-md;
+  }
+  
+  .pas-btn-outline {
+    @apply pas-btn bg-transparent border-2 border-blue-600 text-blue-600 
+           hover:bg-blue-600 hover:text-white focus:ring-blue-500;
+  }
+  
+  .pas-btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  
+  .pas-btn-lg {
+    @apply px-6 py-3 text-base;
+  }
+  
+  /* Form Components */
+  .pas-form-group {
+    @apply mb-6;
+  }
+  
+  .pas-form-label {
+    @apply block text-sm font-medium text-gray-700 mb-2;
+  }
+  
+  .pas-form-input {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+           placeholder-gray-400 transition-colors duration-200;
+  }
+  
+  .pas-form-textarea {
+    @apply pas-form-input resize-none;
+  }
+  
+  .pas-form-select {
+    @apply pas-form-input pr-10 appearance-none bg-white;
+  }
+  
+  .pas-form-error {
+    @apply mt-1 text-sm text-red-600;
+  }
+  
+  .pas-form-help {
+    @apply mt-1 text-sm text-gray-500;
+  }
+  
+  /* Status Components */
+  .pas-status-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .pas-status-submitted {
+    @apply pas-status-badge bg-blue-100 text-blue-800;
+  }
+  
+  .pas-status-review {
+    @apply pas-status-badge bg-yellow-100 text-yellow-800;
+  }
+  
+  .pas-status-approved {
+    @apply pas-status-badge bg-emerald-100 text-emerald-800;
+  }
+  
+  .pas-status-rejected {
+    @apply pas-status-badge bg-red-100 text-red-800;
+  }
+  
+  /* Progress Components */
+  .pas-progress-bar {
+    @apply w-full bg-gray-200 rounded-full h-2 overflow-hidden;
+  }
+  
+  .pas-progress-fill {
+    @apply h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full 
+           transition-all duration-300 ease-out;
+  }
+  
+  /* Dashboard Components */
+  .pas-stat-card {
+    @apply pas-card p-6 hover:shadow-lg transition-shadow duration-200;
+  }
+  
+  .pas-stat-number {
+    @apply text-3xl font-bold text-gray-900 mb-2;
+  }
+  
+  .pas-stat-label {
+    @apply text-sm font-medium text-gray-600 uppercase tracking-wide;
+  }
+  
+  .pas-stat-change {
+    @apply text-sm font-medium mt-2;
+  }
+  
+  .pas-stat-change-positive {
+    @apply pas-stat-change text-emerald-600;
+  }
+  
+  .pas-stat-change-negative {
+    @apply pas-stat-change text-red-600;
+  }
+  
+  /* Navigation Components */
+  .pas-nav-link {
+    @apply flex items-center px-3 py-2 text-sm font-medium rounded-lg
+           text-gray-600 hover:text-gray-900 hover:bg-gray-100
+           transition-colors duration-200;
+  }
+  
+  .pas-nav-link-active {
+    @apply pas-nav-link bg-blue-50 text-blue-700 border-r-2 border-blue-600;
+  }
+  
+  .pas-nav-icon {
+    @apply w-5 h-5 mr-3 flex-shrink-0;
+  }
+}
+
+/* Utility Classes for Animations */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
