@@ -1,0 +1,523 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Reviewer Availability</h1>
+            <p class="text-gray-600">Manage your review workload and availability settings</p>
+        </div>
+        <div class="mt-4 lg:mt-0 flex gap-3">
+            <a href="{% url 'users:profile_detail' %}" class="pas-btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Status Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="pas-stat-card text-center">
+            <div class="flex items-center justify-center mb-2">
+                {% if user.is_available %}
+                <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                {% else %}
+                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                {% endif %}
+            </div>
+            <div class="pas-stat-number {% if user.is_available %}text-emerald-600{% else %}text-red-600{% endif %}">
+                {% if user.is_available %}Available{% else %}Unavailable{% endif %}
+            </div>
+            <div class="pas-stat-label">Current Status</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ current_reviews|default:0 }}</div>
+            <div class="pas-stat-label">Active Reviews</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ user.max_concurrent_reviews|default:3 }}</div>
+            <div class="pas-stat-label">Max Concurrent</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number {% if workload_status.status == 'available' %}text-emerald-600{% elif workload_status.status == 'partial' %}text-amber-600{% else %}text-red-600{% endif %}">
+                {{ workload_status.status|title }}
+            </div>
+            <div class="pas-stat-label">Workload Status</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Availability Settings -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Availability Settings</h2>
+                        <p class="pas-card-subtitle">Control when you receive review invitations</p>
+                    </div>
+                </div>
+
+                <form hx-post="{% url 'users:reviewer_availability_management' %}" 
+                      hx-target="#availability-form-container"
+                      hx-indicator="#availability-loading"
+                      id="availability-form">
+                    {% csrf_token %}
+                    
+                    <div id="availability-form-container">
+                        <!-- Quick Toggle -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-medium text-gray-900 mb-1">Review Availability</h3>
+                                    <p class="text-sm text-gray-600">Turn on to receive new review invitations</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" 
+                                           id="is_available" 
+                                           name="is_available" 
+                                           class="sr-only"
+                                           {% if form.is_available.value %}checked{% endif %}
+                                           onchange="toggleAvailability(this)">
+                                    <label for="is_available" 
+                                           class="relative inline-flex items-center cursor-pointer">
+                                        <div class="w-14 h-8 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-600 availability-toggle"></div>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 text-sm">
+                                <div id="availability-status-message" class="text-gray-600">
+                                    {% if user.is_available %}
+                                        You are currently receiving review invitations. {{ workload_status.message }}
+                                    {% else %}
+                                        You are not receiving review invitations. Toggle on when ready.
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review Capacity Settings -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="pas-form-group">
+                                <label class="pas-form-label" for="{{ form.max_concurrent_reviews.id_for_label }}">
+                                    {{ form.max_concurrent_reviews.label }}
+                                </label>
+                                {{ form.max_concurrent_reviews }}
+                                {% if form.max_concurrent_reviews.errors %}
+                                    <div class="pas-form-error">{{ form.max_concurrent_reviews.errors.0 }}</div>
+                                {% endif %}
+                                <div class="pas-form-help">
+                                    Recommended: 2-4 reviews based on your experience level
+                                </div>
+                            </div>
+
+                            <div class="pas-form-group">
+                                <label class="pas-form-label">Current Workload</label>
+                                <div class="mt-2">
+                                    <div class="flex items-center justify-between text-sm mb-2">
+                                        <span class="text-gray-600">Reviews: {{ current_reviews|default:0 }} / {{ user.max_concurrent_reviews|default:3 }}</span>
+                                        <span class="text-sm font-medium 
+                                              {% if current_reviews < user.max_concurrent_reviews|default:3 %}text-emerald-600{% else %}text-red-600{% endif %}">
+                                            {% if current_reviews < user.max_concurrent_reviews|default:3 %}
+                                                {{ user.max_concurrent_reviews|default:3|sub:current_reviews|default:0 }} slots available
+                                            {% else %}
+                                                At capacity
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="pas-progress-bar">
+                                        <div class="pas-progress-fill" 
+                                             style="width: {% widthratio current_reviews user.max_concurrent_reviews|default:3 100 %}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Settings (if form has these fields) -->
+                        {% if form.preferred_frequency %}
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Advanced Preferences</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="pas-form-group">
+                                    <label class="pas-form-label" for="{{ form.preferred_frequency.id_for_label }}">
+                                        {{ form.preferred_frequency.label }}
+                                    </label>
+                                    {{ form.preferred_frequency }}
+                                    {% if form.preferred_frequency.help_text %}
+                                        <div class="pas-form-help">{{ form.preferred_frequency.help_text }}</div>
+                                    {% endif %}
+                                </div>
+
+                                {% if form.response_time_preference %}
+                                <div class="pas-form-group">
+                                    <label class="pas-form-label" for="{{ form.response_time_preference.id_for_label }}">
+                                        {{ form.response_time_preference.label }}
+                                    </label>
+                                    {{ form.response_time_preference }}
+                                    {% if form.response_time_preference.help_text %}
+                                        <div class="pas-form-help">{{ form.response_time_preference.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-4 pt-6 border-t border-gray-200">
+                            <button type="submit" class="pas-btn-primary">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Update Settings
+                            </button>
+                            
+                            <div id="availability-loading" class="htmx-indicator">
+                                <svg class="animate-spin w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+
+                            <span class="text-sm text-gray-500">Auto-saved</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Schedule & Availability Calendar (Future Enhancement) -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Availability Schedule</h2>
+                        <p class="pas-card-subtitle">Block out times when you're not available (Coming Soon)</p>
+                    </div>
+                </div>
+                
+                <div class="text-center py-12 text-gray-500">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Calendar Integration</h3>
+                    <p class="text-gray-600 mb-4">Set specific dates when you're unavailable for reviews</p>
+                    <button class="pas-btn-outline pas-btn-sm" disabled>
+                        Coming in v2.0
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Current Reviews -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Current Reviews</h3>
+                </div>
+                
+                {% if current_reviews > 0 %}
+                <div class="space-y-3">
+                    <!-- In a real implementation, this would list actual reviews -->
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <div class="text-sm font-medium text-gray-900 mb-1">MS-2024-001</div>
+                        <div class="text-xs text-gray-600 mb-2">Sustainable Agriculture Practices</div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">Due in 5 days</span>
+                            <span class="text-xs text-gray-500">75% complete</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <div class="text-sm font-medium text-gray-900 mb-1">MS-2024-015</div>
+                        <div class="text-xs text-gray-600 mb-2">Rice Breeding Techniques</div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">Due in 12 days</span>
+                            <span class="text-xs text-gray-500">25% complete</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <a href="#" class="w-full pas-btn-secondary text-center">
+                        View All Reviews
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-6 text-gray-500">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                    </svg>
+                    <p class="text-sm">No active reviews</p>
+                    {% if user.is_available %}
+                    <p class="text-xs text-gray-500 mt-1">You'll receive invitations soon</p>
+                    {% else %}
+                    <p class="text-xs text-gray-500 mt-1">Enable availability to receive invitations</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Review Statistics -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Review Statistics</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Reviews Completed</span>
+                        <span class="text-sm font-medium text-gray-900">24</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Average Review Time</span>
+                        <span class="text-sm font-medium text-gray-900">12 days</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Quality Score</span>
+                        <span class="text-sm font-medium text-emerald-600">Excellent</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Response Rate</span>
+                        <span class="text-sm font-medium text-emerald-600">95%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workload Recommendations -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Recommendations</h3>
+                </div>
+                
+                <div class="space-y-4 text-sm">
+                    {% if current_reviews == 0 and user.is_available %}
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div class="flex items-start">
+                            <svg class="w-4 h-4 text-blue-600 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div>
+                                <div class="font-medium text-blue-900">Ready for Reviews</div>
+                                <div class="text-blue-800 mt-1">You have no active reviews and are available. Expect invitations soon!</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if current_reviews >= user.max_concurrent_reviews %}
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                        <div class="flex items-start">
+                            <svg class="w-4 h-4 text-amber-600 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            <div>
+                                <div class="font-medium text-amber-900">At Capacity</div>
+                                <div class="text-amber-800 mt-1">Consider increasing your limit or wait for current reviews to complete.</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                        <div class="font-medium text-gray-900 mb-2">Best Practices</div>
+                        <ul class="text-gray-600 space-y-1">
+                            <li>• Set realistic capacity limits</li>
+                            <li>• Update availability when traveling</li>
+                            <li>• Maintain consistent review quality</li>
+                            <li>• Respond to invitations promptly</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Quick Actions</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    {% if user.is_available %}
+                    <button type="button" 
+                            class="w-full pas-btn-outline text-red-600 border-red-300 hover:bg-red-50"
+                            onclick="quickToggleAvailability(false)">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Temporarily Unavailable
+                    </button>
+                    {% else %}
+                    <button type="button" 
+                            class="w-full pas-btn-outline text-emerald-600 border-emerald-300 hover:bg-emerald-50"
+                            onclick="quickToggleAvailability(true)">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Resume Availability
+                    </button>
+                    {% endif %}
+                    
+                    <a href="{% url 'users:expertise_management' %}" class="w-full pas-btn-secondary text-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Update Expertise
+                    </a>
+                    
+                    <button type="button" 
+                            class="w-full pas-btn-secondary"
+                            onclick="exportAvailabilityReport()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAvailability(checkbox) {
+    const statusMessage = document.getElementById('availability-status-message');
+    const toggle = document.querySelector('.availability-toggle');
+    
+    if (checkbox.checked) {
+        toggle.classList.add('peer-checked:bg-blue-600');
+        toggle.classList.remove('bg-gray-200');
+        statusMessage.textContent = 'You are now receiving review invitations.';
+        statusMessage.className = 'text-emerald-600';
+        
+        // Show success feedback
+        showAvailabilityFeedback('You are now available for reviews!', 'success');
+    } else {
+        toggle.classList.remove('peer-checked:bg-blue-600');
+        toggle.classList.add('bg-gray-200');
+        statusMessage.textContent = 'You are not receiving review invitations.';
+        statusMessage.className = 'text-gray-600';
+        
+        // Show info feedback
+        showAvailabilityFeedback('You are now unavailable for reviews.', 'info');
+    }
+    
+    // Auto-submit the form after a short delay
+    setTimeout(() => {
+        htmx.trigger('#availability-form', 'submit');
+    }, 500);
+}
+
+function quickToggleAvailability(isAvailable) {
+    const checkbox = document.getElementById('is_available');
+    checkbox.checked = isAvailable;
+    toggleAvailability(checkbox);
+}
+
+function showAvailabilityFeedback(message, type) {
+    const colors = {
+        success: 'bg-emerald-100 border-emerald-200 text-emerald-800',
+        info: 'bg-blue-100 border-blue-200 text-blue-800',
+        warning: 'bg-amber-100 border-amber-200 text-amber-800'
+    };
+    
+    const feedback = document.createElement('div');
+    feedback.className = `fixed top-4 right-4 ${colors[type]} px-4 py-2 rounded-lg shadow-lg z-50 animate-fade-in`;
+    feedback.innerHTML = `
+        <div class="flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                ${type === 'success' ? 
+                    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>' :
+                    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+                }
+            </svg>
+            ${message}
+        </div>
+    `;
+    
+    document.body.appendChild(feedback);
+    
+    setTimeout(() => {
+        feedback.remove();
+    }, 3000);
+}
+
+function exportAvailabilityReport() {
+    // In a real implementation, this would generate a report
+    alert('Availability report export coming soon!');
+}
+
+// Auto-save functionality
+let autoSaveTimer;
+function autoSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+        htmx.trigger('#availability-form', 'submit');
+    }, 2000); // Auto-save after 2 seconds of inactivity
+}
+
+// Initialize auto-save on form changes
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('availability-form');
+    const inputs = form.querySelectorAll('input, select');
+    
+    inputs.forEach(input => {
+        if (input.type !== 'checkbox') { // Skip the main toggle
+            input.addEventListener('change', autoSave);
+        }
+    });
+    
+    // Initialize toggle visual state
+    const checkbox = document.getElementById('is_available');
+    const toggle = document.querySelector('.availability-toggle');
+    
+    if (checkbox && toggle) {
+        if (checkbox.checked) {
+            toggle.classList.add('bg-blue-600');
+            toggle.classList.remove('bg-gray-200');
+        } else {
+            toggle.classList.add('bg-gray-200');
+            toggle.classList.remove('bg-blue-600');
+        }
+    }
+});
+
+// Workload capacity warnings
+document.addEventListener('DOMContentLoaded', function() {
+    const maxReviewsInput = document.querySelector('input[name="max_concurrent_reviews"]');
+    if (maxReviewsInput) {
+        maxReviewsInput.addEventListener('change', function() {
+            const newMax = parseInt(this.value);
+            const currentReviews = {{ current_reviews|default:0 }};
+            
+            if (newMax < currentReviews) {
+                showAvailabilityFeedback(
+                    'Warning: New limit is below current active reviews!', 
+                    'warning'
+                );
+            } else if (newMax > 5) {
+                showAvailabilityFeedback(
+                    'Consider if you can maintain quality with this many concurrent reviews.', 
+                    'info'
+                );
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

@@ -10,14 +10,16 @@ urlpatterns = [
     # Admin interface
     path('admin/', admin.site.urls),
     
+    # Application URLs
+    path('api/', include('apps.api.urls')),
+    path('users/', include('apps.users.urls')),
+    path('dashboard/', include('apps.dashboard.urls')),
+    
     # Temporarily commented out until views are implemented
-    # path('api/', include('apps.api.urls')),
-    # path('auth/', include('apps.users.urls')),
     # path('manuscripts/', include('apps.manuscripts.urls')),
     # path('reviews/', include('apps.reviews.urls')),
     # path('workflow/', include('apps.workflow.urls')),
     # path('notifications/', include('apps.notifications.urls')),
-    # path('', include('apps.dashboard.urls')),
 ]
 
 # Serve media files in development

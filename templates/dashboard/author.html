@@ -1,0 +1,322 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Author Dashboard - PAS Workflow{% endblock %}
+
+{% block dashboard_navigation %}
+<a href="{% url 'dashboard:author' %}" class="pas-nav-link active">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+    </svg>
+    Dashboard
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+    </svg>
+    New Submission
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+    </svg>
+    My Submissions
+</a>
+<a href="{% url 'users:profile' %}" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+    </svg>
+    Profile
+</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Author Statistics -->
+<div class="pas-dashboard-grid pas-grid-cols-4 mb-6"
+     hx-get="{% url 'dashboard:author_stats' %}"
+     hx-trigger="load, every 60s"
+     hx-swap="innerHTML"
+     hx-indicator=".htmx-indicator">
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-blue-600">{{ dashboard_data.manuscripts.total|default:5 }}</div>
+        <div class="pas-stat-label">Active Submissions</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-amber-600">{{ dashboard_data.manuscripts.under_review|default:2 }}</div>
+        <div class="pas-stat-label">Under Review</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-emerald-600">{{ dashboard_data.manuscripts.published|default:8 }}</div>
+        <div class="pas-stat-label">Published</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-gray-600">{{ dashboard_data.manuscripts.draft|default:3 }}</div>
+        <div class="pas-stat-label">Drafts</div>
+    </div>
+</div>
+
+<!-- Current Submissions -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Current Submissions</h2>
+        <button class="pas-btn-primary">
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+            </svg>
+            New Submission
+        </button>
+    </div>
+    
+    {% if dashboard_data.current_manuscripts %}
+        <div class="space-y-4">
+            {% for manuscript in dashboard_data.current_manuscripts %}
+            <div class="pas-manuscript-item-priority-{{ manuscript.priority|default:'medium' }}">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">{{ manuscript.title }}</h3>
+                        <div class="pas-manuscript-meta">
+                            Submitted: {{ manuscript.submitted_date|date:"M d, Y" }} • {{ manuscript.tracking_id }}
+                        </div>
+                        {% if manuscript.co_authors %}
+                        <div class="pas-manuscript-meta">
+                            Co-authors: {{ manuscript.co_authors|join:"," }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="ml-4">
+                        {% if manuscript.status == 'revision_required' %}
+                            <span class="pas-status-revision">Revision Required</span>
+                        {% elif manuscript.status == 'under_review' %}
+                            <span class="pas-status-in-review">Under Review</span>
+                        {% elif manuscript.status == 'initial_assessment' %}
+                            <span class="pas-status-pending">Initial Assessment</span>
+                        {% else %}
+                            <span class="pas-status-submitted">{{ manuscript.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: {{ manuscript.progress_percentage|default:0 }}%;"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        {% if manuscript.next_action %}
+                            Next: {{ manuscript.next_action }}
+                        {% elif manuscript.expected_date %}
+                            Expected response: {{ manuscript.expected_date|date:"M d, Y" }}
+                        {% endif %}
+                    </div>
+                    <div class="pas-manuscript-actions">
+                        {% if manuscript.status == 'revision_required' %}
+                            <button class="pas-btn-outline pas-btn-sm">View Reviews</button>
+                            <button class="pas-btn-primary pas-btn-sm">Submit Revision</button>
+                        {% elif manuscript.status == 'under_review' %}
+                            <button class="pas-btn-outline pas-btn-sm">Track Progress</button>
+                        {% else %}
+                            <button class="pas-btn-outline pas-btn-sm">View Details</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo manuscripts for prototype -->
+        <div class="space-y-4">
+            <div class="pas-manuscript-item-priority-high">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Sustainable Rice Production Through Integrated Pest Management</h3>
+                        <div class="pas-manuscript-meta">
+                            Submitted: March 15, 2025 • MS-2025-0315-001
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Co-authors: Dr. Maria Lopez, Dr. Chen Wei
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-revision">Revision Required</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: 60%;"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        Next: Submit revised manuscript
+                    </div>
+                    <div class="pas-manuscript-actions">
+                        <button class="pas-btn-outline pas-btn-sm"
+                                hx-get="{% url 'manuscripts:reviews' manuscript.pk %}"
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML">View Reviews</button>
+                        <button class="pas-btn-primary pas-btn-sm"
+                                hx-get="{% url 'manuscripts:revision_form' manuscript.pk %}"
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML">Submit Revision</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pas-manuscript-item-priority-medium">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Climate Change Impact on Corn Yield Variability in Southeast Asia</h3>
+                        <div class="pas-manuscript-meta">
+                            Submitted: March 10, 2025 • MS-2025-0310-002
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Co-authors: Dr. Sofia Santos
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-in-review">Under Review</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: 40%;"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        Expected review completion: April 5, 2025
+                    </div>
+                    <div class="pas-manuscript-actions">
+                        <button class="pas-btn-outline pas-btn-sm">Track Progress</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pas-manuscript-item-priority-low">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Organic Fertilizer Effects on Soil Microbiome Diversity</h3>
+                        <div class="pas-manuscript-meta">
+                            Submitted: March 5, 2025 • MS-2025-0305-003
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Single author
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-pending">Initial Assessment</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: 15%;"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        Expected response: March 25, 2025
+                    </div>
+                    <div class="pas-manuscript-actions">
+                        <button class="pas-btn-outline pas-btn-sm">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Recent Activity -->
+<div class="pas-card mb-6"
+     hx-get="{% url 'dashboard:author_activity' %}"
+     hx-trigger="load, every 30s"
+     hx-swap="innerHTML"
+     hx-indicator=".htmx-indicator">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Recent Activity</h2>
+    </div>
+    
+    {% if dashboard_data.recent_activity %}
+        <div class="space-y-4">
+            {% for activity in dashboard_data.recent_activity %}
+            <div class="{% if activity.type == 'urgent' %}pas-alert-warning{% elif activity.type == 'info' %}pas-alert-info{% else %}pas-alert-success{% endif %}">
+                <strong>{{ activity.title }}</strong> {{ activity.message }}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo activity for prototype -->
+        <div class="space-y-4">
+            <div class="pas-alert-warning">
+                <strong>Action Required:</strong> Reviewer comments received for "Sustainable Rice Production" - Revision due in 14 days
+            </div>
+            <div class="pas-alert-info">
+                <strong>Update:</strong> "Climate Change Impact on Corn Yield" has been assigned to external reviewers
+            </div>
+            <div class="pas-alert-success">
+                <strong>Published:</strong> "Drought-Resistant Wheat Varieties" is now available online
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Additional Author-specific Widgets -->
+<div class="pas-dashboard-grid pas-grid-cols-2">
+    <!-- Quick Actions -->
+    <div class="pas-card">
+        <div class="pas-card-header">
+            <h3 class="pas-card-title">Quick Actions</h3>
+        </div>
+        <div class="space-y-3">
+            <a href="#" class="pas-quick-action">
+                <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                </svg>
+                <span>Submit New Manuscript</span>
+            </a>
+            <a href="#" class="pas-quick-action">
+                <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                </svg>
+                <span>View All Submissions</span>
+            </a>
+            <a href="{% url 'users:profile' %}" class="pas-quick-action">
+                <svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <span>Update Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Publication Stats -->
+    {% if dashboard_data.publication_stats %}
+    <div class="pas-card">
+        <div class="pas-card-header">
+            <h3 class="pas-card-title">Your Statistics</h3>
+        </div>
+        <div class="pas-dashboard-grid pas-grid-cols-2">
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="pas-stat-number text-lg">{{ dashboard_data.publication_stats.total_publications }}</div>
+                <div class="pas-stat-label text-xs">Publications</div>
+            </div>
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="pas-stat-number text-lg">{{ dashboard_data.publication_stats.acceptance_rate|floatformat:1 }}%</div>
+                <div class="pas-stat-label text-xs">Acceptance Rate</div>
+            </div>
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="pas-stat-number text-lg">{{ dashboard_data.publication_stats.avg_review_time }}</div>
+                <div class="pas-stat-label text-xs">Avg Review Days</div>
+            </div>
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="pas-stat-number text-lg">{{ dashboard_data.manuscripts.revision_required|default:0 }}</div>
+                <div class="pas-stat-label text-xs">Pending Revisions</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

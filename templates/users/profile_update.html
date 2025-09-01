@@ -1,0 +1,614 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Update Profile</h1>
+            <p class="text-gray-600">Update your {{ role_display|lower }} profile information</p>
+        </div>
+        <div class="mt-4 lg:mt-0 flex gap-3">
+            <a href="{% url 'users:profile_detail' %}" class="pas-btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Profile
+            </a>
+            <a href="{% url 'users:profile_completion' %}" class="pas-btn-outline pas-btn-sm">
+                View Completion Guide
+            </a>
+        </div>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="pas-card mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900">Profile Completion</h3>
+                <p class="text-sm text-gray-600">{{ completion.percentage }}% complete</p>
+            </div>
+            <div class="text-right">
+                <div class="pas-progress-bar w-32">
+                    <div class="pas-progress-fill" style="width: {{ completion.percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Update Form -->
+    <form hx-post="{% url 'users:profile_update' %}" 
+          hx-target="#profile-update-container" 
+          hx-indicator="#form-loading"
+          hx-swap="outerHTML"
+          id="profile-update-form">
+        {% csrf_token %}
+        
+        <div id="profile-update-container">
+            <!-- Basic Information Section -->
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Basic Information</h2>
+                        <p class="pas-card-subtitle">Your personal and professional details</p>
+                    </div>
+                    <div id="form-loading" class="htmx-indicator">
+                        <svg class="animate-spin w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.first_name.id_for_label }}">
+                            {{ form.first_name.label }} 
+                            {% if form.first_name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="pas-form-error">{{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.first_name.help_text %}
+                            <div class="pas-form-help">{{ form.first_name.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.last_name.id_for_label }}">
+                            {{ form.last_name.label }}
+                            {% if form.last_name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="pas-form-error">{{ form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.position.id_for_label }}">
+                            {{ form.position.label }}
+                            {% if form.position.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.position }}
+                        {% if form.position.errors %}
+                            <div class="pas-form-error">{{ form.position.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.position.help_text %}
+                            <div class="pas-form-help">{{ form.position.help_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.phone.id_for_label }}">
+                            {{ form.phone.label }}
+                            {% if form.phone.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="pas-form-error">{{ form.phone.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.phone.help_text %}
+                            <div class="pas-form-help">{{ form.phone.help_text }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.institution.id_for_label }}">
+                            {{ form.institution.label }}
+                            {% if form.institution.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.institution }}
+                        {% if form.institution.errors %}
+                            <div class="pas-form-error">{{ form.institution.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.department.id_for_label }}">
+                            {{ form.department.label }}
+                            {% if form.department.field.required %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.department }}
+                        {% if form.department.errors %}
+                            <div class="pas-form-error">{{ form.department.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.department.help_text %}
+                            <div class="pas-form-help">{{ form.department.help_text }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Research Areas Section (for Authors and Reviewers) -->
+            {% if user.role in 'author,reviewer' and form.research_areas %}
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Research Areas</h2>
+                        <p class="pas-card-subtitle">Select your primary research areas for better manuscript matching</p>
+                    </div>
+                </div>
+
+                <div class="pas-form-group">
+                    <label class="pas-form-label">
+                        {{ form.research_areas.label }}
+                        {% if form.research_areas.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+                        {% for choice in form.research_areas.field.choices %}
+                        <div class="flex items-center">
+                            <input type="checkbox" 
+                                   id="research_area_{{ forloop.counter }}" 
+                                   name="{{ form.research_areas.name }}" 
+                                   value="{{ choice.0 }}"
+                                   class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 focus:ring-2"
+                                   {% if choice.0 in form.research_areas.value %}checked{% endif %}>
+                            <label for="research_area_{{ forloop.counter }}" class="ml-2 text-sm text-gray-700">
+                                {{ choice.1 }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if form.research_areas.errors %}
+                        <div class="pas-form-error mt-2">{{ form.research_areas.errors.0 }}</div>
+                    {% endif %}
+                    {% if form.research_areas.help_text %}
+                        <div class="pas-form-help mt-2">{{ form.research_areas.help_text }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="pas-form-group">
+                    <label class="pas-form-label" for="{{ form.expertise_keywords.id_for_label }}">
+                        {{ form.expertise_keywords.label }}
+                        {% if form.expertise_keywords.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    {{ form.expertise_keywords }}
+                    {% if form.expertise_keywords.errors %}
+                        <div class="pas-form-error">{{ form.expertise_keywords.errors.0 }}</div>
+                    {% endif %}
+                    {% if form.expertise_keywords.help_text %}
+                        <div class="pas-form-help">{{ form.expertise_keywords.help_text }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Reviewer-specific Fields -->
+            {% if user.role == 'reviewer' %}
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Reviewer Preferences</h2>
+                        <p class="pas-card-subtitle">Configure your review workload and preferences</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% if form.max_concurrent_reviews %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.max_concurrent_reviews.id_for_label }}">
+                            {{ form.max_concurrent_reviews.label }}
+                        </label>
+                        {{ form.max_concurrent_reviews }}
+                        {% if form.max_concurrent_reviews.errors %}
+                            <div class="pas-form-error">{{ form.max_concurrent_reviews.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.max_concurrent_reviews.help_text %}
+                            <div class="pas-form-help">{{ form.max_concurrent_reviews.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.is_available %}
+                    <div class="pas-form-group">
+                        <div class="flex items-center">
+                            {{ form.is_available }}
+                            <label class="ml-3 pas-form-label" for="{{ form.is_available.id_for_label }}">
+                                {{ form.is_available.label }}
+                            </label>
+                        </div>
+                        {% if form.is_available.help_text %}
+                            <div class="pas-form-help mt-2">{{ form.is_available.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if form.preferred_frequency %}
+                <div class="pas-form-group">
+                    <label class="pas-form-label" for="{{ form.preferred_frequency.id_for_label }}">
+                        {{ form.preferred_frequency.label }}
+                    </label>
+                    {{ form.preferred_frequency }}
+                    {% if form.preferred_frequency.help_text %}
+                        <div class="pas-form-help">{{ form.preferred_frequency.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Professional Profile Section -->
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Professional Profile</h2>
+                        <p class="pas-card-subtitle">Academic credentials and online presence</p>
+                    </div>
+                </div>
+
+                {% if form.bio %}
+                <div class="pas-form-group">
+                    <label class="pas-form-label" for="{{ form.bio.id_for_label }}">
+                        {{ form.bio.label }}
+                        {% if form.bio.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}
+                        <div class="pas-form-error">{{ form.bio.errors.0 }}</div>
+                    {% endif %}
+                    {% if form.bio.help_text %}
+                        <div class="pas-form-help">{{ form.bio.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% if form.orcid %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.orcid.id_for_label }}">
+                            <div class="flex items-center">
+                                <span class="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center mr-2">
+                                    <span class="text-emerald-600 text-xs font-medium">OR</span>
+                                </span>
+                                {{ form.orcid.label }}
+                                {% if form.orcid.field.required %}<span class="text-red-500">*</span>{% endif %}
+                            </div>
+                        </label>
+                        {{ form.orcid }}
+                        {% if form.orcid.errors %}
+                            <div class="pas-form-error">{{ form.orcid.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.orcid.help_text %}
+                            <div class="pas-form-help">{{ form.orcid.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.h_index %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.h_index.id_for_label }}">
+                            {{ form.h_index.label }}
+                        </label>
+                        {{ form.h_index }}
+                        {% if form.h_index.help_text %}
+                            <div class="pas-form-help">{{ form.h_index.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% if form.google_scholar %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.google_scholar.id_for_label }}">
+                            <div class="flex items-center">
+                                <span class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                                    <span class="text-blue-600 text-xs font-medium">GS</span>
+                                </span>
+                                {{ form.google_scholar.label }}
+                            </div>
+                        </label>
+                        {{ form.google_scholar }}
+                        {% if form.google_scholar.errors %}
+                            <div class="pas-form-error">{{ form.google_scholar.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.google_scholar.help_text %}
+                            <div class="pas-form-help">{{ form.google_scholar.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.website %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.website.id_for_label }}">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                                </svg>
+                                {{ form.website.label }}
+                            </div>
+                        </label>
+                        {{ form.website }}
+                        {% if form.website.errors %}
+                            <div class="pas-form-error">{{ form.website.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.website.help_text %}
+                            <div class="pas-form-help">{{ form.website.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.linkedin %}
+                    <div class="pas-form-group">
+                        <label class="pas-form-label" for="{{ form.linkedin.id_for_label }}">
+                            <div class="flex items-center">
+                                <span class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                                    <span class="text-blue-600 text-xs font-medium">Li</span>
+                                </span>
+                                {{ form.linkedin.label }}
+                            </div>
+                        </label>
+                        {{ form.linkedin }}
+                        {% if form.linkedin.errors %}
+                            <div class="pas-form-error">{{ form.linkedin.errors.0 }}</div>
+                        {% endif %}
+                        {% if form.linkedin.help_text %}
+                            <div class="pas-form-help">{{ form.linkedin.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Communication Preferences -->
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Communication Preferences</h2>
+                        <p class="pas-card-subtitle">How you'd like to receive updates and notifications</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% if form.email_notifications %}
+                    <div class="pas-form-group">
+                        <div class="flex items-center">
+                            {{ form.email_notifications }}
+                            <label class="ml-3 pas-form-label" for="{{ form.email_notifications.id_for_label }}">
+                                {{ form.email_notifications.label }}
+                            </label>
+                        </div>
+                        {% if form.email_notifications.help_text %}
+                            <div class="pas-form-help mt-2">{{ form.email_notifications.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.deadline_reminders %}
+                    <div class="pas-form-group">
+                        <div class="flex items-center">
+                            {{ form.deadline_reminders }}
+                            <label class="ml-3 pas-form-label" for="{{ form.deadline_reminders.id_for_label }}">
+                                {{ form.deadline_reminders.label }}
+                            </label>
+                        </div>
+                        {% if form.deadline_reminders.help_text %}
+                            <div class="pas-form-help mt-2">{{ form.deadline_reminders.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if form.notification_frequency %}
+                <div class="pas-form-group">
+                    <label class="pas-form-label" for="{{ form.notification_frequency.id_for_label }}">
+                        {{ form.notification_frequency.label }}
+                    </label>
+                    {{ form.notification_frequency }}
+                    {% if form.notification_frequency.help_text %}
+                        <div class="pas-form-help">{{ form.notification_frequency.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Additional Role-specific Fields -->
+            {% if user.role == 'reviewer' %}
+            <div class="pas-card mb-6">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">AI & Performance Settings</h2>
+                        <p class="pas-card-subtitle">Help improve the system's reviewer matching</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% if form.allow_ai_learning %}
+                    <div class="pas-form-group">
+                        <div class="flex items-center">
+                            {{ form.allow_ai_learning }}
+                            <label class="ml-3 pas-form-label" for="{{ form.allow_ai_learning.id_for_label }}">
+                                {{ form.allow_ai_learning.label }}
+                            </label>
+                        </div>
+                        {% if form.allow_ai_learning.help_text %}
+                            <div class="pas-form-help mt-2">{{ form.allow_ai_learning.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.performance_tracking %}
+                    <div class="pas-form-group">
+                        <div class="flex items-center">
+                            {{ form.performance_tracking }}
+                            <label class="ml-3 pas-form-label" for="{{ form.performance_tracking.id_for_label }}">
+                                {{ form.performance_tracking.label }}
+                            </label>
+                        </div>
+                        {% if form.performance_tracking.help_text %}
+                            <div class="pas-form-help mt-2">{{ form.performance_tracking.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if form.response_time_preference %}
+                <div class="pas-form-group">
+                    <label class="pas-form-label" for="{{ form.response_time_preference.id_for_label }}">
+                        {{ form.response_time_preference.label }}
+                    </label>
+                    {{ form.response_time_preference }}
+                    {% if form.response_time_preference.help_text %}
+                        <div class="pas-form-help">{{ form.response_time_preference.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                <button type="submit" class="pas-btn-primary flex-1 sm:flex-none">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Update Profile
+                </button>
+                
+                <button type="button" class="pas-btn-secondary" onclick="previewProfile()">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    Preview Changes
+                </button>
+
+                <a href="{% url 'users:profile_detail' %}" class="pas-btn-outline text-center">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Tips and Guidelines -->
+    <div class="mt-8 pas-card">
+        <div class="pas-card-header">
+            <h2 class="pas-card-title">Profile Tips</h2>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h4 class="font-semibold text-gray-900 mb-2">Profile Completeness</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• Complete all required fields for better matching</li>
+                    <li>• Add your ORCID for publication verification</li>
+                    <li>• Include detailed research keywords</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold text-gray-900 mb-2">{% if user.role == 'reviewer' %}Reviewer Guidelines{% else %}Best Practices{% endif %}</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    {% if user.role == 'reviewer' %}
+                    <li>• Keep your availability status current</li>
+                    <li>• Set realistic review capacity limits</li>
+                    <li>• Update expertise areas regularly</li>
+                    {% else %}
+                    <li>• Keep your profile information current</li>
+                    <li>• Use specific research keywords</li>
+                    <li>• Link to your professional profiles</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewProfile() {
+    // Collect form data for preview
+    const formData = new FormData(document.getElementById('profile-update-form'));
+    
+    // In a real implementation, this would open a modal or new tab showing the profile preview
+    alert('Profile preview feature coming soon! This will show you how your profile appears to others.');
+}
+
+// Real-time validation feedback
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('profile-update-form');
+    const inputs = form.querySelectorAll('input, textarea, select');
+    
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            // Remove previous validation classes
+            this.classList.remove('border-red-300', 'border-emerald-300');
+            
+            // Basic validation
+            if (this.hasAttribute('required') && !this.value.trim()) {
+                this.classList.add('border-red-300');
+            } else if (this.value.trim()) {
+                this.classList.add('border-emerald-300');
+            }
+        });
+    });
+    
+    // ORCID format validation
+    const orcidInput = document.querySelector('input[name*="orcid"]');
+    if (orcidInput) {
+        orcidInput.addEventListener('blur', function() {
+            const orcidPattern = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
+            if (this.value && !orcidPattern.test(this.value)) {
+                this.classList.add('border-red-300');
+                // Show error message if not already shown
+                let errorEl = this.parentNode.querySelector('.pas-form-error');
+                if (!errorEl) {
+                    errorEl = document.createElement('div');
+                    errorEl.className = 'pas-form-error';
+                    errorEl.textContent = 'ORCID must be in format: 0000-0000-0000-0000';
+                    this.parentNode.appendChild(errorEl);
+                }
+            } else {
+                // Remove error message
+                const errorEl = this.parentNode.querySelector('.pas-form-error');
+                if (errorEl && errorEl.textContent.includes('ORCID must be in format')) {
+                    errorEl.remove();
+                }
+            }
+        });
+    }
+});
+
+// Auto-save draft functionality
+let autoSaveTimer;
+function autoSaveDraft() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+        const formData = new FormData(document.getElementById('profile-update-form'));
+        // In a real implementation, this would save to backend
+        console.log('Auto-saving profile draft...');
+    }, 30000); // Auto-save every 30 seconds
+}
+
+// Trigger auto-save on form changes
+document.getElementById('profile-update-form').addEventListener('input', autoSaveDraft);
+</script>
+{% endblock %}

@@ -5,73 +5,150 @@
 
 {% block content %}
 <div class="auth-layout">
+    <!-- Left side - Branding and Features -->
     <div class="auth-sidebar">
-        <div class="card" style="max-width: 400px; width: 100%;">
-            <div class="card-header text-center">
-                <img class="logo" src="{% static 'images/pas_logo.png' %}" style="width: 8rem; margin: 0 auto 1rem;" onerror="this.style.display='none'"/>
-                <h1 class="card-title">Philippine Agricultural Scientists</h1>
-                <p class="card-subtitle">Publication Workflow System</p>
+        <div class="auth-sidebar-content">
+            <div class="text-center mb-8">
+                <img class="auth-logo mx-auto" src="{% static 'images/pas_logo.png' %}" alt="PAS Logo" onerror="this.style.display='none'"/>
+                <h1 class="auth-brand-text">Philippine Agricultural Scientists</h1>
+                <p class="auth-brand-subtitle">Publication Workflow System</p>
             </div>
             
-            <div class="card-body">
-                <form id="login-form" 
-                      method="post" 
-                      hx-post="{% url 'users:login' %}"
-                      hx-target="#login-form"
-                      hx-swap="outerHTML">
-                    
-                    {% csrf_token %}
-                    
-                    <div class="form-group">
-                        <label class="form-label">Email Address</label>
-                        {{ form.username }}
-                        {% if form.username.errors %}
-                            <div class="form-error">{{ form.username.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        {{ form.password }}
-                        {% if form.password.errors %}
-                            <div class="form-error">{{ form.password.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="form-group">
-                        <div class="form-checkbox">
-                            <input type="checkbox" id="remember" name="remember_me">
-                            <label for="remember" class="form-label" style="margin-bottom: 0;">Remember me</label>
-                        </div>
-                    </div>
-                    
-                    {% if form.non_field_errors %}
-                        <div class="rounded-md bg-red-50 p-4 mb-4">
-                            <div class="text-sm text-red-800">
+            <div class="auth-feature-list">
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Streamlined manuscript submission</span>
+                </div>
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"/>
+                        <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>AI-powered reviewer matching</span>
+                </div>
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Automated workflow management</span>
+                </div>
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                    </svg>
+                    <span>Real-time status tracking</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right side - Login Form -->
+    <div class="auth-main">
+        <div class="auth-form-container">
+            <div class="text-center mb-8">
+                <h2 class="auth-form-title">Welcome back</h2>
+                <p class="auth-form-subtitle">{{ subtitle }}</p>
+            </div>
+            
+            <form id="login-form" 
+                  method="post" 
+                  hx-post="{% url 'users:login' %}"
+                  hx-target="#login-form"
+                  hx-swap="outerHTML"
+                  hx-indicator="#loading-indicator"
+                  class="space-y-6">
+                
+                {% csrf_token %}
+                
+                <!-- Global form errors -->
+                {% if form.non_field_errors %}
+                    <div class="rounded-lg bg-red-50 border border-red-200 p-4">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                            </svg>
+                            <div class="text-sm text-red-700">
                                 {{ form.non_field_errors.0 }}
                             </div>
                         </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Username/Email Field -->
+                <div class="pas-form-group">
+                    <label for="{{ form.username.id_for_label }}" class="pas-form-label">
+                        Username or Email Address
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="pas-form-error">{{ form.username.errors.0 }}</div>
                     {% endif %}
-                    
-                    <button type="submit" class="btn btn-primary btn-full">
-                        <svg class="htmx-indicator animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        Sign In
+                    <div class="pas-form-help">
+                        Enter your username or email address
+                    </div>
+                </div>
+                
+                <!-- Password Field -->
+                <div class="pas-form-group">
+                    <label for="{{ form.password.id_for_label }}" class="pas-form-label">
+                        Password
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="pas-form-error">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Remember Me and Forgot Password -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        {{ form.remember_me }}
+                        <label for="{{ form.remember_me.id_for_label }}" class="ml-2 text-sm text-gray-600">
+                            Remember me for 30 days
+                        </label>
+                    </div>
+                    <div>
+                        <a href="{% url 'users:password_reset' %}" class="text-sm text-blue-600 hover:text-blue-500 transition-colors">
+                            Forgot your password?
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="pas-btn-primary w-full justify-center relative">
+                        <span id="login-btn-text">Sign In</span>
+                        <div id="loading-indicator" class="htmx-indicator absolute inset-0 flex items-center justify-center">
+                            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
                     </button>
-                </form>
+                </div>
+            </form>
+            
+            <!-- Registration Link -->
+            <div class="mt-8 text-center">
+                <p class="text-sm text-gray-600">
+                    Don't have an account?
+                    <a href="{% url 'users:register' %}" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                        Create Account
+                    </a>
+                </p>
             </div>
             
-            <div class="card-footer text-center">
-                <p class="text-sm text-muted mb-2">Don't have an account?</p>
-                <button class="btn btn-outline btn-full" onclick="window.location.href='{% url 'users:register' %}'">
-                    Create Account
-                </button>
-                <div class="flex items-center justify-between mt-4 text-xs">
-                    <a href="{% url 'users:password_reset' %}" class="text-muted hover:text-gray-900">Forgot Password?</a>
-                    <a href="#" class="text-muted hover:text-gray-900">Setup MFA</a>
-                </div>
+            <!-- Additional Links -->
+            <div class="mt-6 flex items-center justify-center space-x-6 text-xs">
+                <a href="{% url 'users:resend_verification' %}" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    Resend Verification
+                </a>
+                <span class="text-gray-300">•</span>
+                <a href="mailto:support@pas.gov.ph" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    Contact Support
+                </a>
             </div>
         </div>
     </div>
@@ -80,19 +157,127 @@
 
 {% block extra_js %}
 <script>
-// Handle HTMX responses
-document.body.addEventListener('htmx:responseError', function(evt) {
-    console.error('Login error:', evt.detail.xhr.responseText);
+// Enhanced HTMX login handling with proper error management
+document.body.addEventListener('htmx:beforeRequest', function(evt) {
+    // Show loading state
+    const form = document.getElementById('login-form');
+    if (form && evt.target === form) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const btnText = submitBtn.querySelector('#login-btn-text');
+        const loadingIndicator = submitBtn.querySelector('#loading-indicator');
+        
+        if (btnText && loadingIndicator) {
+            btnText.style.opacity = '0';
+            loadingIndicator.classList.remove('htmx-indicator');
+            submitBtn.disabled = true;
+        }
+    }
 });
 
 document.body.addEventListener('htmx:afterRequest', function(evt) {
-    if (evt.detail.successful) {
-        // Check for successful login redirect
-        const response = evt.detail.xhr.responseText;
-        if (response.includes('dashboard') || evt.detail.xhr.responseURL.includes('dashboard')) {
-            window.location.href = evt.detail.xhr.responseURL || '/dashboard/';
+    const form = document.getElementById('login-form');
+    if (form && evt.target === form) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const btnText = submitBtn.querySelector('#login-btn-text');
+        const loadingIndicator = submitBtn.querySelector('#loading-indicator');
+        
+        // Reset button state
+        if (btnText && loadingIndicator) {
+            btnText.style.opacity = '1';
+            loadingIndicator.classList.add('htmx-indicator');
+            submitBtn.disabled = false;
+        }
+        
+        // Handle successful login
+        if (evt.detail.successful) {
+            // Check for redirect in response headers or content
+            const redirectUrl = evt.detail.xhr.getResponseHeader('HX-Redirect');
+            if (redirectUrl) {
+                window.location.href = redirectUrl;
+                return;
+            }
+            
+            // Check if response indicates success (302 or contains dashboard)
+            if (evt.detail.xhr.status === 302 || 
+                evt.detail.xhr.responseText.includes('dashboard') ||
+                evt.detail.xhr.responseURL.includes('dashboard')) {
+                window.location.href = evt.detail.xhr.responseURL || '/dashboard/';
+                return;
+            }
         }
     }
+});
+
+document.body.addEventListener('htmx:responseError', function(evt) {
+    // Handle various types of login errors
+    console.error('Login request failed:', evt.detail.xhr.status, evt.detail.xhr.responseText);
+    
+    const form = document.getElementById('login-form');
+    if (form && evt.target === form) {
+        // Show generic error message if server error
+        if (evt.detail.xhr.status >= 500) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'rounded-lg bg-red-50 border border-red-200 p-4 mb-4';
+            errorDiv.innerHTML = `
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                    <div class="text-sm text-red-700">
+                        Server error occurred. Please try again or contact support.
+                    </div>
+                </div>
+            `;
+            
+            // Insert error before form inputs
+            const firstFormGroup = form.querySelector('.pas-form-group');
+            if (firstFormGroup) {
+                form.insertBefore(errorDiv, firstFormGroup);
+            }
+        }
+    }
+});
+
+// Rate limiting and validation feedback
+document.body.addEventListener('htmx:validation:validate', function(evt) {
+    // Additional client-side validation can be added here
+    const field = evt.target;
+    if (field.name === 'username' && field.value.trim() === '') {
+        evt.detail.valid = false;
+        evt.detail.message = 'Username or email is required';
+    }
+    if (field.name === 'password' && field.value.length < 1) {
+        evt.detail.valid = false;
+        evt.detail.message = 'Password is required';
+    }
+});
+
+// Auto-focus username field on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameField = document.querySelector('input[name="username"]');
+    if (usernameField) {
+        usernameField.focus();
+    }
+    
+    // Add input validation styling
+    const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+    inputs.forEach(function(input) {
+        input.addEventListener('blur', function() {
+            if (this.value.trim() === '' && this.hasAttribute('required')) {
+                this.classList.add('border-red-300', 'focus:border-red-500', 'focus:ring-red-500');
+                this.classList.remove('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+            } else {
+                this.classList.remove('border-red-300', 'focus:border-red-500', 'focus:ring-red-500');
+                this.classList.add('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+            }
+        });
+        
+        input.addEventListener('input', function() {
+            // Reset to normal state on input
+            this.classList.remove('border-red-300', 'focus:border-red-500', 'focus:ring-red-500');
+            this.classList.add('border-gray-300', 'focus:border-blue-500', 'focus:ring-blue-500');
+        });
+    });
 });
 </script>
 {% endblock %}

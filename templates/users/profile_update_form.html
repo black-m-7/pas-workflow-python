@@ -1,0 +1,349 @@
+<!-- Profile Update Form Partial Template for HTMX updates -->
+{% load static %}
+
+<!-- This template contains just the form content for HTMX updates -->
+{% if form.errors %}
+<div class="form-section mb-6">
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex">
+            <svg class="w-5 h-5 text-red-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+            </svg>
+            <div>
+                <h3 class="text-sm font-medium text-red-800">There were errors with your submission</h3>
+                <div class="mt-2 text-sm text-red-700">
+                    <ul class="list-disc list-inside space-y-1">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Personal Information Section -->
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Personal Information</h2>
+            <p class="form-section-subtitle">Basic professional details</p>
+        </div>
+        <div class="flex items-center text-sm">
+            {% if form.first_name.value and form.last_name.value %}
+            <svg class="w-5 h-5 text-emerald-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-emerald-600 font-medium">Complete</span>
+            {% else %}
+            <svg class="w-5 h-5 text-amber-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-amber-600 font-medium">Incomplete</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="field-group">
+        <div class="pas-form-group">
+            <label for="{{ form.first_name.id_for_label }}" class="pas-form-label">
+                {{ form.first_name.label }}
+                {% if form.first_name.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+            </label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+                {% for error in form.first_name.errors %}
+                    <p class="pas-form-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+            {% if form.first_name.help_text %}
+                <p class="pas-form-help">{{ form.first_name.help_text }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="pas-form-group">
+            <label for="{{ form.last_name.id_for_label }}" class="pas-form-label">
+                {{ form.last_name.label }}
+                {% if form.last_name.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+            </label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+                {% for error in form.last_name.errors %}
+                    <p class="pas-form-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="field-group">
+        <div class="pas-form-group">
+            <label for="{{ form.position.id_for_label }}" class="pas-form-label">
+                {{ form.position.label }}
+                {% if form.position.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+            </label>
+            {{ form.position }}
+            {% if form.position.help_text %}
+                <p class="pas-form-help">{{ form.position.help_text }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="pas-form-group">
+            <label for="{{ form.phone.id_for_label }}" class="pas-form-label">
+                {{ form.phone.label }}
+            </label>
+            {{ form.phone }}
+            {% if form.phone.help_text %}
+                <p class="pas-form-help">{{ form.phone.help_text }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Institutional Information Section -->
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Institutional Affiliation</h2>
+            <p class="form-section-subtitle">Professional institutional information</p>
+        </div>
+    </div>
+    
+    <div class="field-group single">
+        <div class="pas-form-group">
+            <label for="{{ form.institution.id_for_label }}" class="pas-form-label">
+                {{ form.institution.label }}
+                {% if form.institution.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+            </label>
+            {{ form.institution }}
+            {% if form.institution.help_text %}
+                <p class="pas-form-help">{{ form.institution.help_text }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="field-group">
+        <div class="pas-form-group">
+            <label for="{{ form.department.id_for_label }}" class="pas-form-label">
+                {{ form.department.label }}
+            </label>
+            {{ form.department }}
+            {% if form.department.help_text %}
+                <p class="pas-form-help">{{ form.department.help_text }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Research Areas Section (for Authors and Reviewers) -->
+{% if user.role in 'author,reviewer' and 'research_areas' in form.fields %}
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Research Areas</h2>
+            <p class="form-section-subtitle">Select your primary research areas (choose 3-{% if user.role == 'author' %}8{% else %}6{% endif %})</p>
+        </div>
+        <a href="{% url 'users:expertise_management' %}" class="pas-btn-secondary pas-btn-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Advanced
+        </a>
+    </div>
+    
+    <div class="pas-form-group">
+        <div class="checkbox-grid">
+            {% for choice in form.research_areas %}
+            <div class="checkbox-item">
+                {{ choice.tag }}
+                <label for="{{ choice.id_for_label }}" class="ml-2">{{ choice.choice_label }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        {% if form.research_areas.errors %}
+            {% for error in form.research_areas.errors %}
+                <p class="pas-form-error">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+        {% if form.research_areas.help_text %}
+            <p class="pas-form-help">{{ form.research_areas.help_text }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Expertise Keywords Section -->
+{% if 'expertise_keywords' in form.fields %}
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Expertise Keywords</h2>
+            <p class="form-section-subtitle">Specific research keywords for better matching</p>
+        </div>
+    </div>
+    
+    <div class="pas-form-group">
+        <label for="{{ form.expertise_keywords.id_for_label }}" class="pas-form-label">
+            {{ form.expertise_keywords.label }}
+            {% if form.expertise_keywords.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+        </label>
+        {{ form.expertise_keywords }}
+        {% if form.expertise_keywords.errors %}
+            {% for error in form.expertise_keywords.errors %}
+                <p class="pas-form-error">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+        {% if form.expertise_keywords.help_text %}
+            <p class="pas-form-help">{{ form.expertise_keywords.help_text }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Professional Profile Section -->
+{% if 'bio' in form.fields or 'orcid' in form.fields %}
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Professional Profile</h2>
+            <p class="form-section-subtitle">Additional professional information</p>
+        </div>
+    </div>
+    
+    {% if 'bio' in form.fields %}
+    <div class="pas-form-group">
+        <label for="{{ form.bio.id_for_label }}" class="pas-form-label">
+            {{ form.bio.label }}
+        </label>
+        {{ form.bio }}
+        {% if form.bio.help_text %}
+            <p class="pas-form-help">{{ form.bio.help_text }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <div class="field-group">
+        {% if 'orcid' in form.fields %}
+        <div class="pas-form-group">
+            <label for="{{ form.orcid.id_for_label }}" class="pas-form-label">
+                {{ form.orcid.label }}
+            </label>
+            {{ form.orcid }}
+            {% if form.orcid.errors %}
+                {% for error in form.orcid.errors %}
+                    <p class="pas-form-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+            {% if form.orcid.help_text %}
+                <p class="pas-form-help">{{ form.orcid.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if 'google_scholar' in form.fields %}
+        <div class="pas-form-group">
+            <label for="{{ form.google_scholar.id_for_label }}" class="pas-form-label">
+                {{ form.google_scholar.label }}
+            </label>
+            {{ form.google_scholar }}
+            {% if form.google_scholar.help_text %}
+                <p class="pas-form-help">{{ form.google_scholar.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="field-group">
+        {% if 'website' in form.fields %}
+        <div class="pas-form-group">
+            <label for="{{ form.website.id_for_label }}" class="pas-form-label">
+                {{ form.website.label }}
+            </label>
+            {{ form.website }}
+            {% if form.website.help_text %}
+                <p class="pas-form-help">{{ form.website.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if 'linkedin' in form.fields %}
+        <div class="pas-form-group">
+            <label for="{{ form.linkedin.id_for_label }}" class="pas-form-label">
+                {{ form.linkedin.label }}
+            </label>
+            {{ form.linkedin }}
+            {% if form.linkedin.help_text %}
+                <p class="pas-form-help">{{ form.linkedin.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Communication Preferences Section -->
+{% if 'email_notifications' in form.fields or 'notification_frequency' in form.fields %}
+<div class="form-section">
+    <div class="form-section-header">
+        <div>
+            <h2 class="form-section-title">Communication Preferences</h2>
+            <p class="form-section-subtitle">How you'd like to receive notifications</p>
+        </div>
+    </div>
+    
+    <div class="field-group">
+        {% if 'email_notifications' in form.fields %}
+        <div class="pas-form-group">
+            <div class="flex items-center">
+                {{ form.email_notifications }}
+                <label for="{{ form.email_notifications.id_for_label }}" class="pas-form-label ml-2 mb-0">
+                    {{ form.email_notifications.label }}
+                </label>
+            </div>
+            {% if form.email_notifications.help_text %}
+                <p class="pas-form-help">{{ form.email_notifications.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if 'notification_frequency' in form.fields %}
+        <div class="pas-form-group">
+            <label for="{{ form.notification_frequency.id_for_label }}" class="pas-form-label">
+                {{ form.notification_frequency.label }}
+            </label>
+            {{ form.notification_frequency }}
+            {% if form.notification_frequency.help_text %}
+                <p class="pas-form-help">{{ form.notification_frequency.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Form Actions -->
+<div class="form-section">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center text-sm text-gray-500">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Changes are saved automatically as you type
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'users:profile_detail' %}" class="pas-btn-secondary">
+                Cancel
+            </a>
+            <button type="submit" class="pas-btn-primary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>

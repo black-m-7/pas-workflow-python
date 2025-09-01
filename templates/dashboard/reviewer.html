@@ -1,0 +1,303 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Reviewer Dashboard - PAS Workflow{% endblock %}
+
+{% block dashboard_navigation %}
+<a href="{% url 'dashboard:reviewer' %}" class="pas-nav-link active">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+    </svg>
+    Dashboard
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M21.99 4c0-1.1-.89-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/>
+    </svg>
+    Invitations
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"/>
+    </svg>
+    Active Reviews
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M9,12L11,14L15,10L20,15L20,8L13,8L15,10L11,6L7,10L3,6L3,18L9,12Z"/>
+    </svg>
+    Completed Reviews
+</a>
+<a href="{% url 'users:profile' %}" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+    </svg>
+    Profile & Expertise
+</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Reviewer Statistics -->
+<div class="pas-dashboard-grid pas-grid-cols-4 mb-6">
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-blue-600">{{ dashboard_data.reviews.active|default:3 }}</div>
+        <div class="pas-stat-label">Active Reviews</div>
+        <div class="pas-stat-change-positive">+1 this week</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-amber-600">{{ dashboard_data.invitations.pending|default:2 }}</div>
+        <div class="pas-stat-label">Pending Invitations</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-emerald-600">{{ dashboard_data.reviews.completed_this_year|default:15 }}</div>
+        <div class="pas-stat-label">Completed This Year</div>
+        <div class="pas-stat-change-positive">+2 this month</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-gray-600">{{ dashboard_data.quality_rating|default:4.8 }}</div>
+        <div class="pas-stat-label">Quality Rating</div>
+        <div class="pas-stat-change-positive">Excellent</div>
+    </div>
+</div>
+
+<!-- Pending Invitations -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Pending Review Invitations</h2>
+        <span class="text-sm text-gray-500">Respond within 7 days</span>
+    </div>
+    
+    {% if dashboard_data.pending_invitations %}
+        <div class="space-y-4">
+            {% for invitation in dashboard_data.pending_invitations %}
+            <div class="pas-manuscript-item-priority-{{ invitation.priority|default:'medium' }}">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">{{ invitation.title }}</h3>
+                        <div class="pas-manuscript-meta">
+                            Invited: {{ invitation.invited_date|date:"M d, Y" }} • Deadline: {{ invitation.deadline|date:"M d, Y" }}
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Keywords: {{ invitation.keywords|join:", " }}
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-reviewer-match">{{ invitation.match_score|default:95 }}% Match</span>
+                    </div>
+                </div>
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-primary pas-btn-sm">Accept Review</button>
+                    <button class="pas-btn-outline pas-btn-sm">Decline</button>
+                    <button class="pas-btn-secondary pas-btn-sm">View Abstract</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo invitations for prototype -->
+        <div class="space-y-4">
+            <div class="pas-manuscript-item-priority-high">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Novel Biocontrol Agents for Late Blight in Potato</h3>
+                        <div class="pas-manuscript-meta">
+                            Invited: March 18, 2025 • Deadline: March 25, 2025
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Keywords: plant pathology, fungal diseases, biocontrol
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-reviewer-match">95% Match</span>
+                    </div>
+                </div>
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-primary pas-btn-sm">Accept Review</button>
+                    <button class="pas-btn-outline pas-btn-sm">Decline</button>
+                    <button class="pas-btn-secondary pas-btn-sm">View Abstract</button>
+                </div>
+            </div>
+            
+            <div class="pas-manuscript-item-priority-medium">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Integrated Disease Management in Greenhouse Crops</h3>
+                        <div class="pas-manuscript-meta">
+                            Invited: March 16, 2025 • Deadline: March 23, 2025
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Keywords: greenhouse management, integrated pest management
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-reviewer-match">87% Match</span>
+                    </div>
+                </div>
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-primary pas-btn-sm">Accept Review</button>
+                    <button class="pas-btn-outline pas-btn-sm">Decline</button>
+                    <button class="pas-btn-secondary pas-btn-sm">View Abstract</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Active Reviews -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Active Reviews</h2>
+    </div>
+    
+    {% if dashboard_data.active_reviews %}
+        <div class="space-y-4">
+            {% for review in dashboard_data.active_reviews %}
+            <div class="pas-manuscript-item-priority-{{ review.priority|default:'medium' }}">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">{{ review.title }}</h3>
+                        <div class="pas-manuscript-meta">
+                            Due: {{ review.due_date|date:"M d, Y" }} • {{ review.tracking_id }}
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Progress: Review form {{ review.progress_percentage }}% complete
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        {% if review.days_remaining <= 2 %}
+                            <span class="pas-status-revision">Due in {{ review.days_remaining }} days</span>
+                        {% else %}
+                            <span class="pas-status-pending">{{ review.days_remaining }} days remaining</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: {{ review.progress_percentage|default:0 }}%;"></div>
+                </div>
+                
+                <div class="pas-manuscript-actions">
+                    {% if review.progress_percentage > 0 %}
+                        <button class="pas-btn-primary pas-btn-sm">Continue Review</button>
+                        <button class="pas-btn-outline pas-btn-sm">Request Extension</button>
+                    {% else %}
+                        <button class="pas-btn-primary pas-btn-sm">Start Review</button>
+                        <button class="pas-btn-secondary pas-btn-sm">Download Files</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo active reviews for prototype -->
+        <div class="space-y-4">
+            <div class="pas-manuscript-item-priority-high">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Soil Microbiome and Crop Productivity Relationships</h3>
+                        <div class="pas-manuscript-meta">
+                            Due: March 22, 2025 • MS-2025-0301-015
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Progress: Review form 80% complete
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-revision">Due in 2 days</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: 80%;"></div>
+                </div>
+                
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-primary pas-btn-sm">Continue Review</button>
+                    <button class="pas-btn-outline pas-btn-sm">Request Extension</button>
+                </div>
+            </div>
+            
+            <div class="pas-manuscript-item-priority-medium">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Sustainable Pest Management in Rice Production</h3>
+                        <div class="pas-manuscript-meta">
+                            Due: March 28, 2025 • MS-2025-0315-001
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Progress: Not started
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-pending">8 days remaining</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="pas-progress-bar mb-4">
+                    <div class="pas-progress-fill" style="width: 0%;"></div>
+                </div>
+                
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-primary pas-btn-sm">Start Review</button>
+                    <button class="pas-btn-secondary pas-btn-sm">Download Files</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Recently Completed Reviews -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Recently Completed Reviews</h2>
+    </div>
+    
+    {% if dashboard_data.recent_reviews %}
+        <div class="space-y-4">
+            {% for review in dashboard_data.recent_reviews %}
+            <div class="pas-manuscript-item">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">{{ review.title }}</h3>
+                        <div class="pas-manuscript-meta">
+                            Completed: {{ review.completed_date|date:"M d, Y" }} • Recommendation: {{ review.recommendation }}
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-approved">Certificate Available</span>
+                    </div>
+                </div>
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-secondary pas-btn-sm">Download Certificate</button>
+                    <button class="pas-btn-outline pas-btn-sm">View Review</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo completed review for prototype -->
+        <div class="space-y-4">
+            <div class="pas-manuscript-item">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Drought Tolerance in Wheat Varieties</h3>
+                        <div class="pas-manuscript-meta">
+                            Completed: March 15, 2025 • Recommendation: Minor Revisions
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <span class="pas-status-approved">Certificate Available</span>
+                    </div>
+                </div>
+                <div class="pas-manuscript-actions">
+                    <button class="pas-btn-secondary pas-btn-sm">Download Certificate</button>
+                    <button class="pas-btn-outline pas-btn-sm">View Review</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

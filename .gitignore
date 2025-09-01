@@ -151,3 +151,6 @@ Thumbs.db
 
 # Backup files
 *.bak
+
+# Node modules
+node_modules/

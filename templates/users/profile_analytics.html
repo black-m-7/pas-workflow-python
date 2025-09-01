@@ -1,0 +1,562 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Profile Analytics</h1>
+            <p class="text-gray-600">Insights into your profile performance and engagement</p>
+        </div>
+        <div class="mt-4 lg:mt-0 flex gap-3">
+            <a href="{% url 'users:profile_detail' %}" class="pas-btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Profile
+            </a>
+            <button class="pas-btn-outline" onclick="exportAnalytics()">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Export Report
+            </button>
+            <button class="pas-btn-primary" 
+                    hx-get="{% url 'users:profile_analytics' %}" 
+                    hx-target="body" 
+                    hx-indicator="#refresh-indicator">
+                <div id="refresh-indicator" class="htmx-indicator">
+                    <svg class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Key Metrics Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.profile_views|default:0 }}</div>
+            <div class="pas-stat-label">Profile Views</div>
+            {% if analytics.profile_views_trend %}
+            <div class="pas-stat-change {% if analytics.profile_views_trend > 0 %}pas-stat-change-positive{% else %}pas-stat-change-negative{% endif %}">
+                {% if analytics.profile_views_trend > 0 %}+{% endif %}{{ analytics.profile_views_trend }} this month
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ completion.percentage }}%</div>
+            <div class="pas-stat-label">Profile Complete</div>
+            {% if completion.percentage >= 90 %}
+            <div class="pas-stat-change pas-stat-change-positive">Excellent</div>
+            {% elif completion.percentage >= 70 %}
+            <div class="pas-stat-change text-amber-600">Good</div>
+            {% else %}
+            <div class="pas-stat-change pas-stat-change-negative">Needs Improvement</div>
+            {% endif %}
+        </div>
+
+        {% if user.role == 'reviewer' %}
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.reviews_completed|default:0 }}</div>
+            <div class="pas-stat-label">Reviews Completed</div>
+            <div class="pas-stat-change text-blue-600">{{ analytics.avg_review_time|default:"N/A" }} avg time</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.response_rate|default:0 }}%</div>
+            <div class="pas-stat-label">Response Rate</div>
+            {% if analytics.response_rate >= 90 %}
+            <div class="pas-stat-change pas-stat-change-positive">Excellent</div>
+            {% elif analytics.response_rate >= 75 %}
+            <div class="pas-stat-change text-amber-600">Good</div>
+            {% else %}
+            <div class="pas-stat-change pas-stat-change-negative">Needs Improvement</div>
+            {% endif %}
+        </div>
+
+        {% elif user.role == 'author' %}
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.manuscripts_submitted|default:0 }}</div>
+            <div class="pas-stat-label">Manuscripts Submitted</div>
+            <div class="pas-stat-change text-blue-600">{{ analytics.submissions_this_year|default:0 }} this year</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.acceptance_rate|default:0 }}%</div>
+            <div class="pas-stat-label">Acceptance Rate</div>
+            {% if analytics.acceptance_rate >= 70 %}
+            <div class="pas-stat-change pas-stat-change-positive">High</div>
+            {% elif analytics.acceptance_rate >= 40 %}
+            <div class="pas-stat-change text-amber-600">Average</div>
+            {% else %}
+            <div class="pas-stat-change pas-stat-change-negative">Improving</div>
+            {% endif %}
+        </div>
+
+        {% else %}
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.active_assignments|default:0 }}</div>
+            <div class="pas-stat-label">Active Assignments</div>
+            <div class="pas-stat-change text-blue-600">{{ analytics.assignments_this_month|default:0 }} this month</div>
+        </div>
+
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ analytics.avg_decision_time|default:"N/A" }}</div>
+            <div class="pas-stat-label">Avg Decision Time</div>
+            <div class="pas-stat-change text-blue-600">{{ analytics.decisions_this_month|default:0 }} decisions</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Analytics -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Activity Timeline -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Activity Timeline</h2>
+                        <p class="pas-card-subtitle">Your engagement over the past 30 days</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <select class="pas-form-input pas-form-input-sm w-32" onchange="updateTimelineView(this.value)">
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 3 months</option>
+                            <option value="365">Last year</option>
+                        </select>
+                    </div>
+                </div>
+
+                {% if analytics.activity_timeline %}
+                <div class="space-y-4">
+                    <!-- Activity Chart -->
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="flex items-end justify-between space-x-1 h-32 mb-4">
+                            {% for day in analytics.activity_timeline %}
+                            <div class="flex-1 bg-gradient-to-t from-blue-500 to-blue-400 rounded-t min-w-0" 
+                                 style="height: {{ day.percentage }}%"
+                                 title="{{ day.date }}: {{ day.count }} activities"
+                                 data-date="{{ day.date }}"
+                                 data-count="{{ day.count }}"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>{{ analytics.activity_timeline.0.date }}</span>
+                            <span>Today</span>
+                        </div>
+                    </div>
+
+                    <!-- Activity Summary -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center p-3 bg-blue-50 rounded-lg">
+                            <div class="text-lg font-semibold text-blue-600">{{ analytics.total_activities|default:0 }}</div>
+                            <div class="text-xs text-gray-600">Total Activities</div>
+                        </div>
+                        <div class="text-center p-3 bg-emerald-50 rounded-lg">
+                            <div class="text-lg font-semibold text-emerald-600">{{ analytics.active_days|default:0 }}</div>
+                            <div class="text-xs text-gray-600">Active Days</div>
+                        </div>
+                        <div class="text-center p-3 bg-amber-50 rounded-lg">
+                            <div class="text-lg font-semibold text-amber-600">{{ analytics.avg_daily_activities|default:0 }}</div>
+                            <div class="text-xs text-gray-600">Daily Average</div>
+                        </div>
+                        <div class="text-center p-3 bg-purple-50 rounded-lg">
+                            <div class="text-lg font-semibold text-purple-600">{{ analytics.streak_days|default:0 }}</div>
+                            <div class="text-xs text-gray-600">Current Streak</div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-12 text-gray-500">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <p class="text-sm">No activity data available yet</p>
+                    <p class="text-xs text-gray-400 mt-1">Start engaging with the system to see your analytics</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Performance Metrics -->
+            {% if user.role == 'reviewer' %}
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h2 class="pas-card-title">Reviewer Performance</h2>
+                    <p class="pas-card-subtitle">Your review quality and timeliness metrics</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Quality Score -->
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-blue-900">Quality Score</h3>
+                            <div class="flex">
+                                {% for i in "12345"|make_list %}
+                                <svg class="w-4 h-4 {% if forloop.counter <= analytics.quality_score %}text-yellow-400{% else %}text-gray-300{% endif %}" 
+                                     fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold text-blue-600 mb-2">{{ analytics.quality_score|default:4 }}/5</div>
+                        <div class="text-sm text-blue-700">Based on {{ analytics.completed_reviews|default:0 }} reviews</div>
+                    </div>
+
+                    <!-- Response Rate -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-6">
+                        <h3 class="font-semibold text-emerald-900 mb-4">Response Rate</h3>
+                        <div class="relative pt-1">
+                            <div class="flex mb-2 items-center justify-between">
+                                <div class="text-xs font-semibold text-emerald-700">{{ analytics.response_rate|default:0 }}%</div>
+                            </div>
+                            <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-emerald-200">
+                                <div style="width:{{ analytics.response_rate|default:0 }}%" 
+                                     class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-emerald-500"></div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-emerald-700">{{ analytics.invitations_accepted|default:0 }} of {{ analytics.total_invitations|default:0 }} invitations</div>
+                    </div>
+                </div>
+
+                <!-- Review History -->
+                <div class="mt-6">
+                    <h3 class="font-semibold text-gray-900 mb-4">Recent Review Performance</h3>
+                    {% if analytics.recent_reviews %}
+                    <div class="space-y-3">
+                        {% for review in analytics.recent_reviews %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">{{ review.manuscript_title|truncatechars:50 }}</div>
+                                <div class="text-xs text-gray-500">Completed {{ review.completed_date|timesince }} ago</div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xs px-2 py-1 rounded-full 
+                                           {% if review.timeliness == 'early' %}bg-emerald-100 text-emerald-800
+                                           {% elif review.timeliness == 'on_time' %}bg-blue-100 text-blue-800
+                                           {% else %}bg-red-100 text-red-800{% endif %}">
+                                    {{ review.timeliness|title }}
+                                </span>
+                                <div class="flex">
+                                    {% for i in "12345"|make_list %}
+                                    <svg class="w-3 h-3 {% if forloop.counter <= review.quality_score %}text-yellow-400{% else %}text-gray-300{% endif %}" 
+                                         fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-gray-500">No completed reviews yet</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% elif user.role == 'author' %}
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h2 class="pas-card-title">Publication Analytics</h2>
+                    <p class="pas-card-subtitle">Your manuscript submission and publication metrics</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600">{{ analytics.manuscripts_submitted|default:0 }}</div>
+                        <div class="text-sm text-gray-600">Total Submitted</div>
+                    </div>
+                    <div class="text-center p-4 bg-emerald-50 rounded-lg">
+                        <div class="text-2xl font-bold text-emerald-600">{{ analytics.manuscripts_published|default:0 }}</div>
+                        <div class="text-sm text-gray-600">Published</div>
+                    </div>
+                    <div class="text-center p-4 bg-amber-50 rounded-lg">
+                        <div class="text-2xl font-bold text-amber-600">{{ analytics.manuscripts_under_review|default:0 }}</div>
+                        <div class="text-sm text-gray-600">Under Review</div>
+                    </div>
+                </div>
+
+                <!-- Submission Timeline -->
+                {% if analytics.submission_timeline %}
+                <div>
+                    <h3 class="font-semibold text-gray-900 mb-4">Submission Timeline</h3>
+                    <div class="space-y-3">
+                        {% for submission in analytics.submission_timeline %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">{{ submission.title|truncatechars:50 }}</div>
+                                <div class="text-xs text-gray-500">Submitted {{ submission.submitted_date|timesince }} ago</div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="pas-status-badge 
+                                           {% if submission.status == 'published' %}pas-status-approved
+                                           {% elif submission.status == 'under_review' %}pas-status-review
+                                           {% elif submission.status == 'revision' %}pas-status-pending
+                                           {% else %}pas-status-submitted{% endif %}">
+                                    {{ submission.get_status_display }}
+                                </span>
+                                {% if submission.days_in_review %}
+                                <span class="text-xs text-gray-500">{{ submission.days_in_review }} days</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Profile Optimization -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h2 class="pas-card-title">Profile Optimization</h2>
+                    <p class="pas-card-subtitle">Recommendations to improve your profile performance</p>
+                </div>
+
+                {% if analytics.recommendations %}
+                <div class="space-y-4">
+                    {% for rec in analytics.recommendations %}
+                    <div class="flex items-start space-x-4 p-4 
+                              {% if rec.priority == 'high' %}bg-red-50 border border-red-200
+                              {% elif rec.priority == 'medium' %}bg-amber-50 border border-amber-200
+                              {% else %}bg-blue-50 border border-blue-200{% endif %} rounded-lg">
+                        <div class="flex-shrink-0 mt-1">
+                            {% if rec.priority == 'high' %}
+                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            {% elif rec.priority == 'medium' %}
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-sm font-medium 
+                                     {% if rec.priority == 'high' %}text-red-900
+                                     {% elif rec.priority == 'medium' %}text-amber-900
+                                     {% else %}text-blue-900{% endif %}">
+                                {{ rec.title }}
+                            </h4>
+                            <p class="text-sm 
+                                    {% if rec.priority == 'high' %}text-red-700
+                                    {% elif rec.priority == 'medium' %}text-amber-700
+                                    {% else %}text-blue-700{% endif %} mt-1">
+                                {{ rec.description }}
+                            </p>
+                            {% if rec.action_url %}
+                            <a href="{{ rec.action_url }}" class="text-xs font-medium 
+                                     {% if rec.priority == 'high' %}text-red-600 hover:text-red-700
+                                     {% elif rec.priority == 'medium' %}text-amber-600 hover:text-amber-700
+                                     {% else %}text-blue-600 hover:text-blue-700{% endif %} mt-2 inline-block">
+                                {{ rec.action_text|default:"Take Action" }} →
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-6">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Profile Optimized!</h3>
+                    <p class="text-gray-600">Your profile is performing well. Keep up the great work!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Quick Stats -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Quick Stats</h3>
+                </div>
+                
+                <div class="space-y-4" 
+                     hx-get="{% url 'users:profile_analytics_partial' %}" 
+                     hx-trigger="load"
+                     hx-target="this"
+                     hx-swap="innerHTML">
+                    <!-- This will be populated by the partial template -->
+                </div>
+            </div>
+
+            <!-- Performance Score -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Performance Score</h3>
+                </div>
+                
+                <div class="text-center py-6">
+                    <div class="relative inline-block">
+                        <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                            <circle cx="50" cy="50" r="40" stroke="#3b82f6" stroke-width="8" fill="none"
+                                    stroke-dasharray="{{ analytics.performance_score|default:75 }}, 100"
+                                    stroke-linecap="round"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-2xl font-bold text-gray-900">{{ analytics.performance_score|default:75 }}%</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h4 class="font-medium text-gray-900">Overall Performance</h4>
+                        <p class="text-sm text-gray-600 mt-1">
+                            {% if analytics.performance_score >= 90 %}Excellent
+                            {% elif analytics.performance_score >= 80 %}Very Good
+                            {% elif analytics.performance_score >= 70 %}Good
+                            {% elif analytics.performance_score >= 60 %}Fair
+                            {% else %}Needs Improvement{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Recent Activities</h3>
+                </div>
+                
+                {% if analytics.recent_activities %}
+                <div class="space-y-3">
+                    {% for activity in analytics.recent_activities|slice:":5" %}
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <div class="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-gray-900">{{ activity.description }}</p>
+                            <p class="text-xs text-gray-500 mt-1">{{ activity.timestamp|timesince }} ago</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <a href="#" class="w-full pas-btn-secondary text-center">
+                        View All Activities
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-6 text-gray-500">
+                    <svg class="w-8 h-8 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-sm">No recent activities</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Achievement Badges -->
+            {% if analytics.badges %}
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Achievements</h3>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    {% for badge in analytics.badges %}
+                    <div class="text-center p-3 bg-gradient-to-br from-{{ badge.color }}-50 to-{{ badge.color }}-100 rounded-lg">
+                        <div class="w-8 h-8 mx-auto mb-2 text-{{ badge.color }}-600">
+                            {{ badge.icon|safe }}
+                        </div>
+                        <div class="text-xs font-medium text-{{ badge.color }}-800">{{ badge.name }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Data Export -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Data Export</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    <button type="button" 
+                            class="w-full pas-btn-secondary"
+                            onclick="exportAnalytics('csv')">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export as CSV
+                    </button>
+                    
+                    <button type="button" 
+                            class="w-full pas-btn-secondary"
+                            onclick="exportAnalytics('pdf')">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Export as PDF
+                    </button>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500">
+                    Last export: {{ analytics.last_export|default:"Never"|timesince }} ago
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateTimelineView(period) {
+    // In a real implementation, this would fetch new data
+    console.log(`Updating timeline for ${period} days`);
+    // htmx.ajax('GET', `/users/profile/analytics/timeline/${period}/`, '#activity-timeline');
+}
+
+function exportAnalytics(format) {
+    const exportUrl = `{% url 'users:export_profile_analytics' %}?format=${format}`;
+    window.open(exportUrl, '_blank');
+}
+
+// Initialize chart hover effects
+document.addEventListener('DOMContentLoaded', function() {
+    const chartBars = document.querySelectorAll('[data-date]');
+    chartBars.forEach(bar => {
+        bar.addEventListener('mouseenter', function() {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'absolute bg-gray-800 text-white text-xs rounded py-1 px-2 z-50';
+            tooltip.textContent = `${this.dataset.date}: ${this.dataset.count} activities`;
+            tooltip.style.left = this.offsetLeft + 'px';
+            tooltip.style.top = (this.offsetTop - 30) + 'px';
+            this.parentNode.appendChild(tooltip);
+            this.tooltipElement = tooltip;
+        });
+        
+        bar.addEventListener('mouseleave', function() {
+            if (this.tooltipElement) {
+                this.tooltipElement.remove();
+                this.tooltipElement = null;
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,522 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Manage Expertise</h1>
+            <p class="text-gray-600">Define your research areas and expertise keywords for better manuscript matching</p>
+        </div>
+        <div class="mt-4 lg:mt-0 flex gap-3">
+            <a href="{% url 'users:profile_detail' %}" class="pas-btn-secondary">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Expertise Overview -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ research_areas_list|length }}</div>
+            <div class="pas-stat-label">Research Areas</div>
+        </div>
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ current_keywords|length }}</div>
+            <div class="pas-stat-label">Expertise Keywords</div>
+        </div>
+        <div class="pas-stat-card text-center">
+            <div class="pas-stat-number">{{ suggestions|length|default:"0" }}</div>
+            <div class="pas-stat-label">AI Suggestions</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Research Areas Selection -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Primary Research Areas</h2>
+                        <p class="pas-card-subtitle">Select 2-6 main research areas that match your expertise</p>
+                    </div>
+                </div>
+
+                <form hx-post="{% url 'users:expertise_management' %}" 
+                      hx-target="#expertise-form-container"
+                      hx-indicator="#areas-loading"
+                      id="research-areas-form">
+                    {% csrf_token %}
+                    
+                    <div id="expertise-form-container">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {% for choice in form.research_areas.field.choices %}
+                            <div class="research-area-option">
+                                <input type="checkbox" 
+                                       id="research_area_{{ forloop.counter }}" 
+                                       name="{{ form.research_areas.name }}" 
+                                       value="{{ choice.0 }}"
+                                       class="sr-only research-area-checkbox"
+                                       {% if choice.0 in form.research_areas.value %}checked{% endif %}
+                                       onchange="updateAreaSelection()">
+                                <label for="research_area_{{ forloop.counter }}" 
+                                       class="research-area-card cursor-pointer block p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 {% if choice.0 in form.research_areas.value %}border-blue-600 bg-blue-50 ring-2 ring-blue-600{% endif %}">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="flex-shrink-0 mt-0.5">
+                                            <div class="w-4 h-4 rounded border-2 border-gray-300 flex items-center justify-center checkbox-indicator 
+                                                      {% if choice.0 in form.research_areas.value %}bg-blue-600 border-blue-600{% endif %}">
+                                                {% if choice.0 in form.research_areas.value %}
+                                                <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path>
+                                                </svg>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-semibold text-gray-900">{{ choice.1 }}</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if form.research_areas.errors %}
+                            <div class="pas-form-error mt-4">{{ form.research_areas.errors.0 }}</div>
+                        {% endif %}
+                        
+                        <div class="mt-6 flex items-center">
+                            <div id="areas-loading" class="htmx-indicator mr-3">
+                                <svg class="animate-spin w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span id="selected-areas-count">{{ research_areas_list|length }}</span> of 6 areas selected
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Keywords Management -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <div>
+                        <h2 class="pas-card-title">Expertise Keywords</h2>
+                        <p class="pas-card-subtitle">Specific terms that describe your research focus and competencies</p>
+                    </div>
+                </div>
+
+                <form hx-post="{% url 'users:expertise_management' %}" 
+                      hx-target="#keywords-container"
+                      hx-indicator="#keywords-loading"
+                      id="keywords-form">
+                    {% csrf_token %}
+                    
+                    <div id="keywords-container">
+                        <!-- Current Keywords Display -->
+                        {% if current_keywords %}
+                        <div class="mb-6">
+                            <label class="pas-form-label mb-3 block">Current Keywords</label>
+                            <div class="flex flex-wrap gap-2">
+                                {% for keyword in current_keywords %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800 group">
+                                    {{ keyword }}
+                                    <button type="button" class="ml-2 w-4 h-4 text-blue-600 hover:text-red-600 transition-colors" 
+                                            onclick="removeKeyword('{{ keyword }}')">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="pas-form-group">
+                            <label class="pas-form-label" for="{{ form.expertise_keywords.id_for_label }}">
+                                {{ form.expertise_keywords.label }}
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                {{ form.expertise_keywords }}
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                    <button type="button" 
+                                            class="text-gray-400 hover:text-blue-600 transition-colors"
+                                            onclick="generateKeywordSuggestions()"
+                                            title="Get AI suggestions">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            {% if form.expertise_keywords.errors %}
+                                <div class="pas-form-error">{{ form.expertise_keywords.errors.0 }}</div>
+                            {% endif %}
+                            <div class="pas-form-help">
+                                Enter keywords separated by commas. Be specific - use terms like "rice blast resistance" instead of just "rice".
+                            </div>
+                        </div>
+
+                        <!-- Keyword Analysis -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6">
+                            <h4 class="font-medium text-gray-900 mb-3">Keyword Analysis</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                                <div class="text-center">
+                                    <div class="text-lg font-semibold text-blue-600" id="keyword-count">{{ current_keywords|length }}</div>
+                                    <div class="text-gray-600">Keywords</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-semibold text-emerald-600" id="specificity-score">85%</div>
+                                    <div class="text-gray-600">Specificity</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-semibold text-amber-600" id="coverage-score">Good</div>
+                                    <div class="text-gray-600">Coverage</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <button type="submit" class="pas-btn-primary">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Update Keywords
+                            </button>
+                            
+                            <div id="keywords-loading" class="htmx-indicator">
+                                <svg class="animate-spin w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- AI Suggestions -->
+            <div class="pas-card" 
+                 hx-get="{% url 'users:expertise_keyword_suggestions' %}"
+                 hx-trigger="load, keywordSuggestionRequest from:body"
+                 hx-target="#suggestions-content">
+                <div class="pas-card-header">
+                    <div>
+                        <h3 class="pas-card-title">AI Suggestions</h3>
+                        <p class="pas-card-subtitle">Based on your profile and research areas</p>
+                    </div>
+                </div>
+                
+                <div id="suggestions-content">
+                    {% if suggestions %}
+                    <div class="space-y-3">
+                        {% for suggestion in suggestions %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-sm text-gray-900">{{ suggestion.keyword }}</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs text-gray-500">{{ suggestion.confidence }}%</span>
+                                <button type="button" 
+                                        class="pas-btn-sm pas-btn-outline"
+                                        onclick="addSuggestedKeyword('{{ suggestion.keyword }}')">
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <button type="button" 
+                                class="w-full pas-btn-secondary"
+                                onclick="generateKeywordSuggestions()">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            Refresh Suggestions
+                        </button>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-6 text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        <p class="text-sm mb-3">No suggestions available yet</p>
+                        <button type="button" 
+                                class="pas-btn-primary pas-btn-sm"
+                                onclick="generateKeywordSuggestions()">
+                            Generate Suggestions
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Add Common Keywords -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Common Keywords</h3>
+                </div>
+                
+                <div class="space-y-2">
+                    {% with common_keywords="sustainable agriculture,climate change adaptation,precision farming,food security,crop yield optimization,pest management,soil health,plant breeding,agricultural biotechnology,post-harvest technology" %}
+                    {% for keyword in common_keywords|split:"," %}
+                    <button type="button" 
+                            class="w-full text-left px-3 py-2 text-sm bg-gray-50 hover:bg-blue-50 hover:text-blue-700 rounded-lg transition-colors"
+                            onclick="addSuggestedKeyword('{{ keyword|trim }}')">
+                        {{ keyword|trim }}
+                    </button>
+                    {% endfor %}
+                    {% endwith %}
+                </div>
+            </div>
+
+            <!-- Expertise Tips -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Tips for Better Matching</h3>
+                </div>
+                
+                <div class="space-y-4 text-sm text-gray-600">
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Be Specific</h4>
+                        <p>Use "rice blast resistance" instead of just "rice disease". Specific terms help match you with relevant manuscripts.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Include Methods</h4>
+                        <p>Add methodological keywords like "GWAS", "qPCR", "field trials" that describe your technical expertise.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-2">Stay Current</h4>
+                        <p>Update your keywords regularly as your research interests evolve or when you gain new expertise.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Preview -->
+            <div class="pas-card">
+                <div class="pas-card-header">
+                    <h3 class="pas-card-title">Matching Impact</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Manuscripts Matched</span>
+                        <span class="text-sm font-medium text-gray-900">~12/month</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Match Quality</span>
+                        <span class="text-sm font-medium text-emerald-600">High</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Coverage Areas</span>
+                        <span class="text-sm font-medium text-gray-900">{{ research_areas_list|length }}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500">
+                    Last updated: {% now "F j, Y" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentKeywords = [];
+
+function updateAreaSelection() {
+    const checkboxes = document.querySelectorAll('.research-area-checkbox');
+    const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+    
+    document.getElementById('selected-areas-count').textContent = selectedCount;
+    
+    // Update visual state
+    checkboxes.forEach(checkbox => {
+        const label = document.querySelector(`label[for="${checkbox.id}"]`);
+        const indicator = label.querySelector('.checkbox-indicator');
+        
+        if (checkbox.checked) {
+            label.classList.add('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-600');
+            label.classList.remove('border-gray-200');
+            indicator.classList.add('bg-blue-600', 'border-blue-600');
+            indicator.classList.remove('border-gray-300');
+            indicator.innerHTML = '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path></svg>';
+        } else {
+            label.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-600');
+            label.classList.add('border-gray-200');
+            indicator.classList.remove('bg-blue-600', 'border-blue-600');
+            indicator.classList.add('border-gray-300');
+            indicator.innerHTML = '';
+        }
+    });
+    
+    // Show warning if too many or too few selected
+    const warningEl = document.getElementById('area-selection-warning');
+    if (warningEl) {
+        warningEl.remove();
+    }
+    
+    if (selectedCount < 2) {
+        showAreaWarning('Please select at least 2 research areas for optimal matching.');
+    } else if (selectedCount > 6) {
+        showAreaWarning('Consider limiting to 6 areas to maintain focus and relevance.');
+    }
+    
+    // Auto-submit after a short delay
+    clearTimeout(window.areaSelectionTimer);
+    window.areaSelectionTimer = setTimeout(() => {
+        htmx.trigger('#research-areas-form', 'submit');
+    }, 1000);
+}
+
+function showAreaWarning(message) {
+    const container = document.getElementById('expertise-form-container');
+    const warning = document.createElement('div');
+    warning.id = 'area-selection-warning';
+    warning.className = 'pas-alert-warning mt-4';
+    warning.innerHTML = `
+        <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+            </svg>
+            ${message}
+        </div>
+    `;
+    container.appendChild(warning);
+}
+
+function generateKeywordSuggestions() {
+    // Trigger HTMX request for suggestions
+    htmx.trigger(document.body, 'keywordSuggestionRequest');
+}
+
+function addSuggestedKeyword(keyword) {
+    const textarea = document.querySelector('textarea[name="expertise_keywords"]');
+    const currentValue = textarea.value.trim();
+    
+    // Check if keyword already exists
+    const keywords = currentValue ? currentValue.split(',').map(k => k.trim().toLowerCase()) : [];
+    if (keywords.includes(keyword.toLowerCase())) {
+        return; // Already exists
+    }
+    
+    // Add the keyword
+    const newValue = currentValue ? `${currentValue}, ${keyword}` : keyword;
+    textarea.value = newValue;
+    
+    // Update UI feedback
+    updateKeywordCount();
+    
+    // Show success feedback
+    showKeywordAddedFeedback(keyword);
+}
+
+function removeKeyword(keyword) {
+    const textarea = document.querySelector('textarea[name="expertise_keywords"]');
+    const currentValue = textarea.value;
+    
+    // Remove the keyword
+    const keywords = currentValue.split(',').map(k => k.trim()).filter(k => k.toLowerCase() !== keyword.toLowerCase());
+    textarea.value = keywords.join(', ');
+    
+    // Update UI
+    updateKeywordCount();
+    
+    // Refresh the current keywords display
+    htmx.trigger('#keywords-form', 'submit');
+}
+
+function updateKeywordCount() {
+    const textarea = document.querySelector('textarea[name="expertise_keywords"]');
+    const count = textarea.value ? textarea.value.split(',').length : 0;
+    
+    const countEl = document.getElementById('keyword-count');
+    if (countEl) {
+        countEl.textContent = count;
+    }
+    
+    // Update specificity and coverage scores based on keywords
+    updateKeywordAnalysis(textarea.value);
+}
+
+function updateKeywordAnalysis(keywordsText) {
+    const keywords = keywordsText ? keywordsText.split(',').map(k => k.trim()).filter(k => k) : [];
+    
+    // Simple analysis - in real implementation, this would use AI
+    const specificity = Math.min(100, Math.max(50, keywords.length * 10 + (keywords.filter(k => k.length > 10).length * 10)));
+    const coverage = keywords.length < 5 ? 'Poor' : keywords.length < 10 ? 'Good' : 'Excellent';
+    
+    const specificityEl = document.getElementById('specificity-score');
+    const coverageEl = document.getElementById('coverage-score');
+    
+    if (specificityEl) {
+        specificityEl.textContent = `${specificity}%`;
+        specificityEl.className = specificityEl.className.replace(/text-(red|amber|emerald)-600/, 
+            specificity >= 80 ? 'text-emerald-600' : specificity >= 60 ? 'text-amber-600' : 'text-red-600');
+    }
+    
+    if (coverageEl) {
+        coverageEl.textContent = coverage;
+        coverageEl.className = coverageEl.className.replace(/text-(red|amber|emerald)-600/,
+            coverage === 'Excellent' ? 'text-emerald-600' : coverage === 'Good' ? 'text-amber-600' : 'text-red-600');
+    }
+}
+
+function showKeywordAddedFeedback(keyword) {
+    // Create temporary feedback element
+    const feedback = document.createElement('div');
+    feedback.className = 'fixed top-4 right-4 bg-emerald-100 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-lg shadow-lg z-50 animate-fade-in';
+    feedback.innerHTML = `
+        <div class="flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            Added "${keyword}"
+        </div>
+    `;
+    
+    document.body.appendChild(feedback);
+    
+    setTimeout(() => {
+        feedback.remove();
+    }, 3000);
+}
+
+// Auto-update keyword analysis when typing
+document.addEventListener('DOMContentLoaded', function() {
+    const keywordTextarea = document.querySelector('textarea[name="expertise_keywords"]');
+    if (keywordTextarea) {
+        keywordTextarea.addEventListener('input', function() {
+            updateKeywordAnalysis(this.value);
+        });
+        
+        // Initial analysis
+        updateKeywordAnalysis(keywordTextarea.value);
+    }
+});
+
+// Initialize current keywords array from the form
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="expertise_keywords"]');
+    if (textarea && textarea.value) {
+        currentKeywords = textarea.value.split(',').map(k => k.trim()).filter(k => k);
+    }
+});
+</script>
+
+{% endblock %}

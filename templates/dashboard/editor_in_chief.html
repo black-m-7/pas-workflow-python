@@ -1,0 +1,444 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Editor-in-Chief Dashboard - PAS Workflow{% endblock %}
+
+{% block dashboard_navigation %}
+<a href="{% url 'dashboard:editor_in_chief' %}" class="pas-nav-link active">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+    </svg>
+    Dashboard
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"/>
+    </svg>
+    Final Decisions
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"/>
+    </svg>
+    Publication Pipeline
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+    </svg>
+    Editorial Analytics
+</a>
+<a href="#" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11"/>
+    </svg>
+    Workflow Oversight
+</a>
+<a href="{% url 'users:profile' %}" class="pas-nav-link">
+    <svg class="pas-nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+    </svg>
+    Profile
+</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Editor-in-Chief Statistics -->
+<div class="pas-dashboard-grid pas-grid-cols-4 mb-6">
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-blue-600">{{ dashboard_data.decisions.pending|default:5 }}</div>
+        <div class="pas-stat-label">Pending Final Decisions</div>
+        <div class="pas-stat-change-positive">2 ready today</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-emerald-600">{{ dashboard_data.publications.accepted|default:23 }}</div>
+        <div class="pas-stat-label">Accepted for Publication</div>
+        <div class="pas-stat-change-positive">+4 this week</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-purple-600">{{ dashboard_data.workflow.total_manuscripts|default:156 }}</div>
+        <div class="pas-stat-label">Manuscripts in Pipeline</div>
+        <div class="pas-stat-change-positive">Healthy flow</div>
+    </div>
+    <div class="pas-stat-card">
+        <div class="pas-stat-number text-amber-600">{{ dashboard_data.performance.avg_decision_days|default:4.2 }}</div>
+        <div class="pas-stat-label">Avg Decision Days</div>
+        <div class="pas-stat-change-positive">Under target</div>
+    </div>
+</div>
+
+<!-- Manuscripts Awaiting Final Decision -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Manuscripts Awaiting Final Decision</h2>
+        <span class="text-sm text-gray-500">{{ dashboard_data.decisions.pending|default:5 }} manuscripts ready for decision</span>
+    </div>
+    
+    {% if dashboard_data.pending_decisions %}
+        <div class="space-y-4">
+            {% for manuscript in dashboard_data.pending_decisions %}
+            <div class="pas-manuscript-item-priority-{{ manuscript.priority|default:'medium' }}">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">{{ manuscript.title }}</h3>
+                        <div class="pas-manuscript-meta">
+                            SE Recommendation: {{ manuscript.se_recommendation }} • {{ manuscript.tracking_id }}
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Authors: {{ manuscript.authors|join:", " }} (Identity Revealed to EIC Only)
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Review Summary: {{ manuscript.review_summary }}
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            SE Comments: "{{ manuscript.se_comments|truncatechars:100 }}"
+                        </div>
+                    </div>
+                    <div class="ml-4 text-right">
+                        <div class="mb-2">
+                            {% if manuscript.se_recommendation == 'Accept' %}
+                                <span class="pas-status-approved">Recommend Accept</span>
+                            {% elif manuscript.se_recommendation == 'Minor Revisions' %}
+                                <span class="pas-status-revision">Minor Revisions</span>
+                            {% elif manuscript.se_recommendation == 'Major Revisions' %}
+                                <span class="pas-status-revision">Major Revisions</span>
+                            {% else %}
+                                <span class="pas-status-rejected">Recommend Reject</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            Received: {{ manuscript.se_decision_date|date:"M d, Y" }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Review Summary:</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="font-medium">Reviewer 1:</span> {{ manuscript.reviewer1_recommendation|default:"Accept with minor revisions" }}
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 2:</span> {{ manuscript.reviewer2_recommendation|default:"Accept" }}
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 3:</span> {{ manuscript.reviewer3_recommendation|default:"Accept" }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pas-manuscript-actions mt-4">
+                    <button class="pas-btn-primary pas-btn-sm bg-emerald-600 hover:bg-emerald-700">✅ Accept for Publication</button>
+                    <button class="pas-btn-primary pas-btn-sm bg-amber-600 hover:bg-amber-700">📝 Request Revisions</button>
+                    <button class="pas-btn-outline pas-btn-sm">❌ Reject</button>
+                    <button class="pas-btn-secondary pas-btn-sm">📄 View Full Review History</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Demo pending decisions for prototype -->
+        <div class="space-y-4">
+            <div class="pas-manuscript-item-priority-high">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Climate-Resilient Crop Varieties for Tropical Agriculture</h3>
+                        <div class="pas-manuscript-meta">
+                            SE Recommendation: Accept • MS-2025-0315-006
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Authors: Dr. Maria Santos, Prof. James Wilson, Dr. Ahmed Hassan (Identity Revealed to EIC Only)
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Review Summary: 3 reviewers, 2 accept, 1 minor revisions, Strong methodology
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            SE Comments: "Excellent research with significant implications for climate adaptation. Reviewers praise..."
+                        </div>
+                    </div>
+                    <div class="ml-4 text-right">
+                        <div class="mb-2">
+                            <span class="pas-status-approved">Recommend Accept</span>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            Received: March 18, 2025
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Review Summary:</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="font-medium">Reviewer 1:</span> Accept
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 2:</span> Accept with minor revisions
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 3:</span> Accept
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pas-manuscript-actions mt-4">
+                    <button class="pas-btn-primary pas-btn-sm bg-emerald-600 hover:bg-emerald-700">✅ Accept for Publication</button>
+                    <button class="pas-btn-primary pas-btn-sm bg-amber-600 hover:bg-amber-700">📝 Request Revisions</button>
+                    <button class="pas-btn-outline pas-btn-sm">❌ Reject</button>
+                    <button class="pas-btn-secondary pas-btn-sm">📄 View Full Review History</button>
+                </div>
+            </div>
+            
+            <div class="pas-manuscript-item-priority-medium">
+                <div class="pas-manuscript-header">
+                    <div class="flex-1">
+                        <h3 class="pas-manuscript-title">Sustainable Pest Management Using Biological Control Agents</h3>
+                        <div class="pas-manuscript-meta">
+                            SE Recommendation: Minor Revisions • MS-2025-0317-012
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Authors: Prof. Elena Rodriguez, Dr. Chen Wei (Identity Revealed to EIC Only)
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            Review Summary: 3 reviewers, 1 accept, 2 minor revisions, Good potential
+                        </div>
+                        <div class="pas-manuscript-meta">
+                            SE Comments: "Solid research but needs clarification on methodology and statistical analysis..."
+                        </div>
+                    </div>
+                    <div class="ml-4 text-right">
+                        <div class="mb-2">
+                            <span class="pas-status-revision">Minor Revisions</span>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            Received: March 19, 2025
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Review Summary:</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="font-medium">Reviewer 1:</span> Minor revisions
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 2:</span> Accept
+                        </div>
+                        <div>
+                            <span class="font-medium">Reviewer 3:</span> Minor revisions
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pas-manuscript-actions mt-4">
+                    <button class="pas-btn-primary pas-btn-sm bg-emerald-600 hover:bg-emerald-700">✅ Accept for Publication</button>
+                    <button class="pas-btn-primary pas-btn-sm bg-amber-600 hover:bg-amber-700">📝 Request Revisions</button>
+                    <button class="pas-btn-outline pas-btn-sm">❌ Reject</button>
+                    <button class="pas-btn-secondary pas-btn-sm">📄 View Full Review History</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Publication Pipeline -->
+<div class="pas-dashboard-grid pas-grid-cols-2 mb-6">
+    <!-- Recent Decisions -->
+    <div class="pas-card">
+        <div class="pas-card-header">
+            <h3 class="pas-card-title">Recent Editorial Decisions</h3>
+        </div>
+        <div class="space-y-3">
+            {% if dashboard_data.recent_decisions %}
+                {% for decision in dashboard_data.recent_decisions %}
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="font-medium text-sm">{{ decision.manuscript.title|truncatechars:50 }}</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="pas-status-{{ decision.decision|lower }}">{{ decision.get_decision_display }}</span>
+                        <span class="text-xs text-gray-500">{{ decision.decision_date|date:"M d" }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Demo recent decisions -->
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="font-medium text-sm">Genetic Diversity in Heritage Crop Varieties</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="pas-status-approved">Accept for Publication</span>
+                        <span class="text-xs text-gray-500">Mar 17</span>
+                    </div>
+                </div>
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="font-medium text-sm">Biodegradable Packaging Materials from...</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="pas-status-revision">Minor Revisions Required</span>
+                        <span class="text-xs text-gray-500">Mar 16</span>
+                    </div>
+                </div>
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="font-medium text-sm">Impact of Microplastics on Soil Ecosystem</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="pas-status-approved">Accept for Publication</span>
+                        <span class="text-xs text-gray-500">Mar 14</span>
+                    </div>
+                </div>
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="font-medium text-sm">Precision Agriculture Technologies for...</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="pas-status-rejected">Reject</span>
+                        <span class="text-xs text-gray-500">Mar 13</span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Publication Queue -->
+    <div class="pas-card">
+        <div class="pas-card-header">
+            <h3 class="pas-card-title">Publication Queue</h3>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium">Ready for Publication</span>
+                    <span class="text-sm font-semibold">{{ dashboard_data.publications.ready|default:8 }} manuscripts</span>
+                </div>
+                <div class="pas-progress-bar">
+                    <div class="pas-progress-fill bg-emerald-600" style="width: 80%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium">In Copy Editing</span>
+                    <span class="text-sm font-semibold">{{ dashboard_data.publications.copy_editing|default:5 }} manuscripts</span>
+                </div>
+                <div class="pas-progress-bar">
+                    <div class="pas-progress-fill bg-blue-600" style="width: 60%;"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium">Awaiting Author Proofs</span>
+                    <span class="text-sm font-semibold">{{ dashboard_data.publications.proofs|default:3 }} manuscripts</span>
+                </div>
+                <div class="pas-progress-bar">
+                    <div class="pas-progress-fill bg-amber-600" style="width: 40%;"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-4">
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <div class="text-lg font-bold text-emerald-600">{{ dashboard_data.publications.this_month|default:12 }}</div>
+                    <div class="text-xs text-gray-600">Published This Month</div>
+                </div>
+                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                    <div class="text-lg font-bold text-blue-600">{{ dashboard_data.publications.this_quarter|default:34 }}</div>
+                    <div class="text-xs text-gray-600">This Quarter</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Editorial Workflow Analytics -->
+<div class="pas-card mb-6">
+    <div class="pas-card-header">
+        <h2 class="pas-card-title">Editorial Workflow Analytics</h2>
+        <span class="text-sm text-gray-500">System-wide performance overview</span>
+    </div>
+    
+    <div class="pas-dashboard-grid pas-grid-cols-3 mb-6">
+        <div class="text-center p-4">
+            <div class="text-2xl font-bold text-blue-600 mb-2">{{ dashboard_data.analytics.avg_je_time|default:2.3 }} days</div>
+            <div class="text-sm text-gray-600 font-medium">Avg JE Assessment Time</div>
+            <div class="text-xs text-emerald-600">✓ Under 4-day target</div>
+        </div>
+        <div class="text-center p-4">
+            <div class="text-2xl font-bold text-purple-600 mb-2">{{ dashboard_data.analytics.avg_se_time|default:12.8 }} days</div>
+            <div class="text-sm text-gray-600 font-medium">Avg SE Review Time</div>
+            <div class="text-xs text-emerald-600">✓ Under 14-day target</div>
+        </div>
+        <div class="text-center p-4">
+            <div class="text-2xl font-bold text-emerald-600 mb-2">{{ dashboard_data.analytics.avg_total_time|default:45.2 }} days</div>
+            <div class="text-sm text-gray-600 font-medium">Avg Total Review Time</div>
+            <div class="text-xs text-emerald-600">✓ Excellent performance</div>
+        </div>
+    </div>
+
+    <table class="pas-table">
+        <thead>
+            <tr>
+                <th>Workflow Stage</th>
+                <th>Current Queue</th>
+                <th>Avg Processing Time</th>
+                <th>On-time Performance</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>JE Assessment (Days 1-4)</td>
+                <td>{{ dashboard_data.workflow.je_queue|default:12 }}</td>
+                <td>{{ dashboard_data.analytics.avg_je_time|default:2.3 }} days</td>
+                <td>{{ dashboard_data.analytics.je_ontime|default:94 }}%</td>
+                <td><span class="pas-status-approved">Excellent</span></td>
+            </tr>
+            <tr>
+                <td>SE Evaluation (2 weeks)</td>
+                <td>{{ dashboard_data.workflow.se_queue|default:28 }}</td>
+                <td>{{ dashboard_data.analytics.avg_se_time|default:12.8 }} days</td>
+                <td>{{ dashboard_data.analytics.se_ontime|default:87 }}%</td>
+                <td><span class="pas-status-approved">Good</span></td>
+            </tr>
+            <tr>
+                <td>External Review (3 weeks)</td>
+                <td>{{ dashboard_data.workflow.review_queue|default:65 }}</td>
+                <td>{{ dashboard_data.analytics.avg_review_time|default:18.5 }} days</td>
+                <td>{{ dashboard_data.analytics.review_ontime|default:89 }}%</td>
+                <td><span class="pas-status-approved">Good</span></td>
+            </tr>
+            <tr>
+                <td>EIC Final Decision (5 days)</td>
+                <td>{{ dashboard_data.workflow.eic_queue|default:5 }}</td>
+                <td>{{ dashboard_data.analytics.avg_eic_time|default:3.2 }} days</td>
+                <td>{{ dashboard_data.analytics.eic_ontime|default:96 }}%</td>
+                <td><span class="pas-status-approved">Excellent</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Quick Actions -->
+<div class="pas-card">
+    <div class="pas-card-header">
+        <h3 class="pas-card-title">Editorial Management Actions</h3>
+    </div>
+    <div class="grid grid-cols-4 gap-4">
+        <button class="pas-btn-outline p-4 h-auto flex-col gap-2">
+            <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6"/>
+            </svg>
+            <span class="text-sm font-medium">Generate Reports</span>
+        </button>
+        <button class="pas-btn-outline p-4 h-auto flex-col gap-2">
+            <svg class="w-8 h-8 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span class="text-sm font-medium">Manage Editors</span>
+        </button>
+        <button class="pas-btn-outline p-4 h-auto flex-col gap-2">
+            <svg class="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11"/>
+            </svg>
+            <span class="text-sm font-medium">System Settings</span>
+        </button>
+        <button class="pas-btn-outline p-4 h-auto flex-col gap-2">
+            <svg class="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12,2L13.09,8.26L22,9L17,14L18.18,21L12,17.77L5.82,21L7,14L2,9L10.91,8.26L12,2Z"/>
+            </svg>
+            <span class="text-sm font-medium">Quality Assurance</span>
+        </button>
+    </div>
+</div>
+{% endblock %}

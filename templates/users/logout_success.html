@@ -1,0 +1,158 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Logged Out - PAS Workflow System{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <!-- Left side - Branding -->
+    <div class="auth-sidebar">
+        <div class="auth-sidebar-content">
+            <div class="text-center mb-8">
+                <img class="auth-logo mx-auto" src="{% static 'images/pas_logo.png' %}" alt="PAS Logo" onerror="this.style.display='none'"/>
+                <h1 class="auth-brand-text">Philippine Agricultural Scientists</h1>
+                <p class="auth-brand-subtitle">Publication Workflow System</p>
+            </div>
+            
+            <div class="auth-feature-list">
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Your session has been securely ended</span>
+                </div>
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>All data remains protected</span>
+                </div>
+                <div class="auth-feature-item">
+                    <svg class="auth-feature-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Ready for your next login</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right side - Logout Success -->
+    <div class="auth-main">
+        <div class="auth-form-container">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <h2 class="auth-form-title">Successfully Logged Out</h2>
+                <p class="auth-form-subtitle">Thank you for using the PAS Workflow System</p>
+            </div>
+            
+            <!-- Success Message -->
+            <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-6 mb-8">
+                <div class="text-center">
+                    <h3 class="text-lg font-medium text-emerald-800 mb-2">
+                        Logout Complete
+                    </h3>
+                    <p class="text-sm text-emerald-700">
+                        Your session has been securely ended. All your manuscript data and review progress have been saved automatically.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="space-y-4">
+                <a href="{% url 'users:login' %}" class="pas-btn-primary w-full justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                    Sign In Again
+                </a>
+                
+                <a href="{% url 'users:register' %}" class="pas-btn-secondary w-full justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/>
+                    </svg>
+                    Create New Account
+                </a>
+            </div>
+            
+            <!-- Security Notice -->
+            <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-gray-400 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-900 mb-1">Security Reminder</h4>
+                        <p class="text-xs text-gray-600">
+                            For your security, please close your browser completely if you're using a shared computer.
+                            Your session data has been cleared from this device.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="mt-8 flex items-center justify-center space-x-6 text-xs">
+                <a href="#" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    About PAS
+                </a>
+                <span class="text-gray-300">•</span>
+                <a href="#" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    Contact Support
+                </a>
+                <span class="text-gray-300">•</span>
+                <a href="#" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    Privacy Policy
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-redirect after extended inactivity (optional)
+let redirectTimer;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Set a 5-minute auto-redirect to login page (optional feature)
+    // Uncomment if you want automatic redirect
+    /*
+    redirectTimer = setTimeout(function() {
+        window.location.href = "{% url 'users:login' %}";
+    }, 300000); // 5 minutes
+    */
+    
+    // Clear any remaining local storage items (additional cleanup)
+    // Only clear items that are safe to remove
+    try {
+        localStorage.removeItem('pasWorkflowSession');
+        localStorage.removeItem('pasUserPreferences');
+        sessionStorage.clear();
+    } catch (e) {
+        // Ignore localStorage errors (some browsers block it)
+        console.log('Local storage cleanup completed');
+    }
+});
+
+// Clear timer if user interacts with page
+document.addEventListener('click', function() {
+    if (redirectTimer) {
+        clearTimeout(redirectTimer);
+    }
+});
+
+// Prevent back button issues after logout
+window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+        // Page was loaded from cache, redirect to login
+        window.location.href = "{% url 'users:login' %}";
+    }
+});
+</script>
+{% endblock %}

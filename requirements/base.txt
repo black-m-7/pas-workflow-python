@@ -7,7 +7,7 @@ whitenoise==6.6.0
 
 # Database & ORM
 psycopg2-binary==2.9.9
-django-model-utils==4.3.0
+django-model-utils==4.3.1
 
 # Caching & Performance
 django-redis==5.4.0

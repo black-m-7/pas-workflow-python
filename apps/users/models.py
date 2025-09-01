@@ -202,6 +202,95 @@ class User(AbstractUser):
         return self.role == 'administrator' or self.is_superuser
 
 
+class LoginAttempt(models.Model):
+    """
+    Track login attempts for security monitoring and account protection.
+    """
+    
+    username = models.CharField(
+        max_length=150,
+        help_text="Username or email used in login attempt"
+    )
+    
+    ip_address = models.GenericIPAddressField(
+        help_text="IP address of the login attempt"
+    )
+    
+    user_agent = models.TextField(
+        blank=True,
+        help_text="Browser user agent string"
+    )
+    
+    success = models.BooleanField(
+        default=False,
+        help_text="Whether the login attempt was successful"
+    )
+    
+    failure_reason = models.CharField(
+        max_length=100,
+        blank=True,
+        choices=[
+            ('invalid_credentials', 'Invalid Credentials'),
+            ('account_inactive', 'Account Inactive'),
+            ('account_locked', 'Account Locked'),
+            ('email_unverified', 'Email Unverified'),
+            ('too_many_attempts', 'Too Many Attempts'),
+        ],
+        help_text="Reason for failed login attempt"
+    )
+    
+    timestamp = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'pas_login_attempts'
+        indexes = [
+            models.Index(fields=['username', 'timestamp']),
+            models.Index(fields=['ip_address', 'timestamp']),
+            models.Index(fields=['success', 'timestamp']),
+        ]
+        ordering = ['-timestamp']
+    
+    def __str__(self):
+        status = "Success" if self.success else "Failed"
+        return f"{self.username} - {status} at {self.timestamp}"
+    
+    @classmethod
+    def record_attempt(cls, username, ip_address, user_agent='', success=False, failure_reason=''):
+        """Record a login attempt."""
+        return cls.objects.create(
+            username=username,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            success=success,
+            failure_reason=failure_reason
+        )
+    
+    @classmethod
+    def get_recent_failed_attempts(cls, username=None, ip_address=None, minutes=15):
+        """Get recent failed login attempts by username or IP."""
+        from django.utils import timezone
+        from datetime import timedelta
+        
+        cutoff_time = timezone.now() - timedelta(minutes=minutes)
+        queryset = cls.objects.filter(
+            success=False,
+            timestamp__gte=cutoff_time
+        )
+        
+        if username:
+            queryset = queryset.filter(username=username)
+        if ip_address:
+            queryset = queryset.filter(ip_address=ip_address)
+        
+        return queryset.count()
+    
+    @classmethod
+    def is_locked_out(cls, username=None, ip_address=None, max_attempts=5, minutes=15):
+        """Check if username or IP is locked out due to failed attempts."""
+        attempts = cls.get_recent_failed_attempts(username, ip_address, minutes)
+        return attempts >= max_attempts
+
+
 class UserProfile(models.Model):
     """
     Extended user profile information.
@@ -267,10 +356,16 @@ class UserActivityLog(models.Model):
     ACTION_CHOICES = [
         ('login', 'Login'),
         ('logout', 'Logout'),
+        ('login_failed', 'Login Failed'),
+        ('register', 'Registration'),
+        ('email_verified', 'Email Verified'),
         ('manuscript_submit', 'Manuscript Submitted'),
         ('review_submit', 'Review Submitted'),
         ('profile_update', 'Profile Updated'),
         ('password_change', 'Password Changed'),
+        ('password_reset', 'Password Reset'),
+        ('account_locked', 'Account Locked'),
+        ('account_unlocked', 'Account Unlocked'),
     ]
     
     user = models.ForeignKey(
